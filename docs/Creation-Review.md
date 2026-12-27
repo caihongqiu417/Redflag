@@ -363,6 +363,18 @@ $python = ".\bin-int\redflag-mcp\Scripts\python.exe"
 
 　　在仓库根目录用安装了 MCP 依赖的 Python 运行 `python tests/check_asset_handoff.py` 可复测两个会话交接。Forge 中打开「窗口 → 创作审查 → 资产修改 · 提案的交接与复核」，可以逐项对照[按钮实测值](../output/validation/ai-iterate-handoff/buttons.json)。[排错记录](../output/pdf/Redflag-Asset-Handoff.pdf)
 
+## 读不出的修改记录
+
+　　打开「窗口 → 创作审查 → 资产修改」，展开「修改记录」。假如调整提示字号的提案只写了一半，这一行会显示「无法读取」和编号。选中它，面板会给出 `captures/changes/编号/change.json` 的位置。如果刚才还看得见这份提案，下一次刷新会收起旧值和按钮。切到另一笔正常提案，仍可查看、应用和撤销。
+
+　　先保留原目录。里面的 `0.before` 和 `0.after` 分别是第一个文件修改前的原文和当时准备保存的内容。可以对照它们与现在的资产，检查作者后来有没有改过同一处。若有这笔提案的完整备份，核对编号、字段和版本后再恢复原件。面板会自动重读。若缺少可信备份，保留文件供人工核对，不要套用另一笔提案的编号或删除恢复日志。
+
+　　Agent 连接项目时，`get_capabilities` 把仍待复测的记录放在 `playtest.pending_trials`，把读不出的编号放在 `playtest.unreadable_changes`。用 `list_asset_changes` 查看出错行的 `error`，也可以按编号调用 `get_asset_change`。只剩修改前或修改后的文件时，工具也会提醒缺少提案。遇到这些情况，`iterate_playtest` 会先暂停，避免在还没弄清上次修改的情况下开始下一轮。
+
+　　如果点击前记录正常，写到一半才丢失，工具会尝试按写入的相反顺序恢复文件。磁盘上的内容既不同于原文，也不同于本次写入的结果时，工具会停在有冲突的文件并保留日志。重新启动后若 `pending.json` 指向的记录无法确认，需先核对这笔未完成的保存，其他写入也要等待。
+
+　　在仓库根目录用安装了 MCP 依赖的 Python 运行 `python tests/check_asset_record_errors.py`，可用维修间和维修站副本复查正常提案与损坏记录共存时的操作。`python tests/check_asset_edit_recovery.py` 检查写入失败后的文件，`python tests/check_iteration_interrupt.py` 检查子进程退出后重新开始复测的结果。[排错页](../output/pdf/Redflag-Asset-Records.pdf) · [两份文件的写入对照](../output/validation/ai-iterate-records/rollback.json) · [Forge 操作实测](../output/validation/ai-iterate-records/checked.json)
+
 ## 列表中的编号与名称
 
 　　在维修站的行为树里，节点 4 叫「收集物资」。从节点 3 出发的连线把目的地记成了 4。想把标题换成「收集补给」，保留编号就能让原来的连线继续找到它。让 Agent 调用 `propose_asset_change` 时，下面这段填写在 `operations` 中。入口见 [server.py](../scripts/redflag_mcp/server.py)。

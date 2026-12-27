@@ -93,6 +93,43 @@ class InterruptedPlaytest(unittest.TestCase):
         self.assertEqual(self.asset.read_text("utf8"), "Walk: 3\nCrouch: 7\n")
         self.assertEqual(len(asset_changes.pending_trials(self.project)), 1)
 
+    def test_unreadable_trial_needs_original_record(self):
+        self.interrupt()
+        saved = self.record.read_bytes()
+        self.record.unlink()
+        original = self.asset.read_bytes()
+        self.assertEqual(asset_changes.trial_status(self.project)["unreadable_changes"], [self.change])
+        with self.assertRaisesRegex(ValueError, self.change):
+            self.restart()
+        self.assertEqual(self.asset.read_bytes(), original)
+
+        before = self.record.with_name("0.before")
+        snapshot = before.read_bytes()
+        before.unlink()
+        self.assertEqual(asset_changes.list_changes(self.project)["changes"][0]["id"], self.change)
+        with self.assertRaisesRegex(ValueError, self.change):
+            self.restart()
+        before.write_bytes(snapshot)
+
+        # 修好这一份后，还有一份读不出的记录。自动恢复不能先撤销其中一笔。
+        self.record.write_bytes(saved)
+        other = self.root / "incomplete/change.json"
+        other.parent.mkdir()
+        other.write_bytes(b'{"id":')
+        status = asset_changes.trial_status(self.project)
+        self.assertEqual(status["pending_trials"][0]["change"], self.change)
+        self.assertEqual(status["unreadable_changes"], ["incomplete"])
+        for revisions in (0, 1):
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                self.restart(revisions)
+            self.assertEqual(self.asset.read_bytes(), original)
+            self.assertEqual(self.record.read_bytes(), saved)
+
+        other.unlink()
+        self.assertEqual(self.restart(), [self.change])
+        self.assertEqual(self.asset.read_text("utf8"), "Walk: 3\nCrouch: 2\n")
+        self.assertEqual(self.restart(), [])
+
     def test_manual_undo_and_reapply(self):
         self.interrupt()
         trial, = asset_changes.pending_trials(self.project)

@@ -107,12 +107,18 @@ if __name__=="__main__":
         asset_changes.apply(project, trial["id"], tested=trial["base"], trial=session)
         speed.write_text("Walk: 2\nCaption: 作者备注\n", encoding="utf8")
 
+        # 另一份记录只写了一半，面板仍要能应用、撤销亮度，并让作者处理走速试改。
+        broken = project / "captures/changes/incomplete/change.json"
+        broken.parent.mkdir()
+        broken.write_bytes(b'{"id":')
+
         proc=subprocess.run([str(ROOT/"tests/run_scene_tests.cmd"),"--review-panel",str(project),change["id"],session,trial["id"],verified],cwd=ROOT,
                             stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
         output=proc.stdout.decode("utf8",errors="replace")
         print(output)
         proc.check_returncode()
-        assert not asset_changes.pending_trials(project)
+        assert broken.read_bytes() == b'{"id":'
+        assert asset_changes.trial_status(project) == dict(pending_trials=[], unreadable_changes=["incomplete"])
         assert speed.read_text("utf8") == "Walk: 1\nCaption: 作者备注\n"
         passed=[line[5:] for line in output.splitlines() if line.startswith("PASS ")]
         assert len(passed)>=11,passed

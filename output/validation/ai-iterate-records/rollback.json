@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-27",
+  "baseline": "e67875d5",
+  "fields": [
+    "维修间提示字号（像素）",
+    "维修站行为树 4 号节点的名称"
+  ],
+  "method": "取两个项目的资产副本，添加作者备注。两份新值刚写完且还没保存提案状态时，移走 change.json。另测进程重启时记录的编号与日志不同、状态相同。",
+  "cases": {
+    "baseline": {
+      "saves": [
+        {
+          "action": "apply",
+          "original": [
+            26,
+            "收集物资"
+          ],
+          "at_interruption": [
+            28,
+            "收集补给"
+          ],
+          "after_error": [
+            28,
+            "收集补给"
+          ],
+          "original_bytes": [
+            false,
+            false
+          ],
+          "pending": true,
+          "error": "这个项目中找不到这次修改。"
+        },
+        {
+          "action": "undo",
+          "original": [
+            28,
+            "收集补给"
+          ],
+          "at_interruption": [
+            26,
+            "收集物资"
+          ],
+          "after_error": [
+            26,
+            "收集物资"
+          ],
+          "original_bytes": [
+            false,
+            false
+          ],
+          "pending": true,
+          "error": "这个项目中找不到这次修改。"
+        }
+      ],
+      "wrong_id": {
+        "journal_retained": false,
+        "font": 28
+      }
+    },
+    "current": {
+      "saves": [
+        {
+          "action": "apply",
+          "original": [
+            26,
+            "收集物资"
+          ],
+          "at_interruption": [
+            28,
+            "收集补给"
+          ],
+          "after_error": [
+            26,
+            "收集物资"
+          ],
+          "original_bytes": [
+            true,
+            true
+          ],
+          "pending": false,
+          "error": "无法读取 captures/changes/<id>/change.json，请检查文件是否完整。",
+          "after_repair_and_retry": [
+            28,
+            "收集补给"
+          ]
+        },
+        {
+          "action": "undo",
+          "original": [
+            28,
+            "收集补给"
+          ],
+          "at_interruption": [
+            26,
+            "收集物资"
+          ],
+          "after_error": [
+            28,
+            "收集补给"
+          ],
+          "original_bytes": [
+            true,
+            true
+          ],
+          "pending": false,
+          "error": "无法读取 captures/changes/<id>/change.json，请检查文件是否完整。",
+          "after_repair_and_retry": [
+            26,
+            "收集物资"
+          ]
+        }
+      ],
+      "wrong_id": {
+        "journal_retained": true,
+        "font": 28
+      }
+    }
+  }
+}

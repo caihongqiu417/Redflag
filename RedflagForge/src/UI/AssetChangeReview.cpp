@@ -8,6 +8,36 @@ namespace Redflag
 {
     namespace fs = std::filesystem;
 
+    //========== 读取修改记录 ==========
+
+    static bool CanReview(const YAML::Node& row, const std::string& id)
+    {
+        if (!row.IsMap() || row["id"].as<std::string>("") != id)
+            return false;
+
+        const std::string state = row["state"].as<std::string>("");
+        if (state != "proposed" && state != "applied" && state != "undone")
+            return false;
+        if (row["trial"])
+        {
+            const YAML::Node assets = row["base"];
+            if (state != "applied" || row["trial"].as<std::string>("").empty() || !assets.IsMap() || !assets.size())
+                return false;
+        }
+
+        const YAML::Node edits = row["operations"];
+        if (!edits.IsSequence() || !edits.size())
+            return false;
+        for (const YAML::Node& edit : edits)
+        {
+            if (!edit.IsMap() || !edit["asset"].IsScalar() || !edit["before"] || !edit["after"])
+                return false;
+            if (!edit["field"].IsSequence() || !edit["field"].size())
+                return false;
+        }
+        return true;
+    }
+
     static std::string FieldName(const YAML::Node& steps)
     {
         std::string field;
@@ -38,41 +68,63 @@ namespace Redflag
     {
         const char* project = std::getenv("REDFLAG_PROJECT");
         m_Project = project && *project ? fs::absolute(fs::u8path(project)) : fs::current_path();
-        std::vector<Item> items;
-        std::string trial;
-        std::error_code error;
-        for (const auto& entry : fs::directory_iterator(m_Project / "captures/changes", error))
-        {
-            const fs::path file = entry.path() / "change.json";
-            std::ifstream stream(file);
-            if (!stream) continue;
-            const YAML::Node row = YAML::Load(stream);
-            std::string title = row["intent"].as<std::string>();
-            if (row["trial"])
-            {
-                trial = entry.path().filename().u8string();
-                title = "复测未确认 · " + title;
-            }
-            items.push_back({file, title});
-        }
-        std::sort(items.begin(), items.end(), [](const Item& a, const Item& b) { return a.File < b.File; });
-        m_Items = std::move(items);
-        // 第一次打开时优先显示还在试用的值。作者选过记录后不替他切换。
-        if (m_ID.empty() && !m_Items.empty())
-            m_ID = trial.empty() ? m_Items.front().File.parent_path().filename().u8string() : trial;
 
+        // 先清掉上次看到的内容。文件暂时读不到时，不能继续用旧按钮保存。
         m_Record.reset();
-        for (const Item& item : m_Items)
-            if (item.File.parent_path().filename().u8string() == m_ID)
+        m_Version.clear();
+        m_Items.clear();
+
+        const fs::path root = m_Project / "captures/changes";
+        std::error_code error;
+        for (const auto& entry : fs::directory_iterator(root, error))
+        {
+            // 有时只剩下修改前后的文件，仍要让作者找到这笔修改。
+            const fs::path& folder = entry.path();
+            if (!fs::exists(folder / "change.json", error) && !fs::exists(folder / "0.before", error) &&
+                !fs::exists(folder / "0.after", error))
+                continue;
+
+            const std::string id = folder.filename().u8string();
+            m_Items.push_back({id, "无法读取 · " + id});
+        }
+        std::sort(m_Items.begin(), m_Items.end(), [](const Item& a, const Item& b) { return a.ID < b.ID; });
+
+        const bool first = m_ID.empty();
+        for (Item& item : m_Items)
+        {
+            try
             {
-                // 面板显示的字段和交给保存工具的版本必须来自同一次读取，保留原文件的换行。
-                std::ifstream stream(item.File, std::ios::binary);
+                // 用同一份原文显示字段并计算版本，保留文件的换行。
+                const fs::path file = root / fs::u8path(item.ID) / "change.json";
+                std::ifstream stream(file, std::ios::binary);
+                if (!stream) continue;
                 const std::string bytes(std::istreambuf_iterator<char>(stream), {});
-                m_Record.reset(YAML::Load(bytes));
+                const YAML::Node row = YAML::Load(bytes);
+                if (!CanReview(row, item.ID)) continue;
+
+                item.Title = row["intent"].as<std::string>(item.ID);
+                if (row["trial"])
+                    item.Title = "复测未确认 · " + item.Title;
+
+                // 只在首次打开时优先选中试改。作者指定了编号，就等那一份恢复。
+                if (first && (m_ID.empty() || row["trial"]))
+                    m_ID = item.ID;
+                if (item.ID != m_ID) continue;
+
+                m_Record.reset(row);
                 m_Version = FileSystem::Sha256(bytes.data(), bytes.size());
-                break;
             }
+            catch (const YAML::Exception&)
+            {
+                // 写到一半的文件在下次刷新时重读，其他提案仍可查看。
+                continue;
+            }
+        }
+        if (m_ID.empty() && !m_Items.empty())
+            m_ID = m_Items.front().ID;
     }
+
+    //========== 查看、应用与撤销 ==========
 
     std::string AssetChangeReview::Draw()
     {
@@ -96,26 +148,30 @@ namespace Redflag
                     m_Message = "修改记录已更新，请重新核对原值和新值。";
                 m_NextPoll = ImGui::GetTime() + 1;
             }
-            if (m_Items.empty())
+            if (m_Items.empty() && m_ID.empty())
             {
                 ImGui::TextWrapped("还没有待审的资产修改。用 propose_asset_change 选好资产和字段后，可在这里检查并保存。");
                 return {};
             }
             ImGui::BeginDisabled(m_Task.valid());
             ImGui::SetNextItemWidth(-ImGui::CalcTextSize("修改记录").x - ImGui::GetStyle().ItemInnerSpacing.x);
-            if (ImGui::BeginCombo("修改记录", m_Record.IsMap() ? m_Record["intent"].Scalar().c_str() : "选择修改"))
+            const std::string title = m_Record.IsMap() ? m_Record["intent"].as<std::string>(m_ID) : "选择修改";
+            if (ImGui::BeginCombo("修改记录", title.c_str()))
             {
                 for (const Item& item : m_Items)
-                {
-                    const std::string id = item.File.parent_path().filename().u8string();
-                    if (ImGui::Selectable((item.Intent + "##" + id).c_str(), id == m_ID)) Select(id);
-                }
+                    if (ImGui::Selectable((item.Title + "##" + item.ID).c_str(), item.ID == m_ID))
+                        Select(item.ID);
                 ImGui::EndCombo();
             }
             if (m_Record.IsMap() && ImGui::IsItemHovered())
-                ImGui::SetTooltip("%s", m_Record["intent"].Scalar().c_str());
+                ImGui::SetTooltip("%s", title.c_str());
             ImGui::EndDisabled();
-            if (!m_Record.IsMap()) return {};
+            if (!m_Record.IsMap())
+            {
+                if (m_NextPoll > 0 && !m_ID.empty())
+                    ImGui::TextWrapped("无法读取 captures/changes/%s/change.json。请核对原文件，或选择其他修改。", m_ID.c_str());
+                return {};
+            }
 
             const std::string state = m_Record["state"].as<std::string>();
             const bool applied = state == "applied";

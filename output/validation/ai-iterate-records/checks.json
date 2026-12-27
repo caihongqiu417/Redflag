@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-27",
+  "controls": {
+    "executable": "CreationReviewTests.cpp，重新编译测试程序与 6 份 Forge 源文件，链接已有 Release 库。",
+    "scene": "临时项目 room.redflag",
+    "output": "Vulkan 1920 × 1080",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "checks": [
+      "open local playtest",
+      "real Apply button completes",
+      "apply preserves the author's other field",
+      "real Undo button completes",
+      "undo restores only Brightness",
+      "conflicting same field is preserved",
+      "undo unconfirmed changes from the Forge panel",
+      "trial rollback keeps the manual note",
+      "human takes over in the panel",
+      "panel hands control back to the agent",
+      "actor selector opened",
+      "comment text box receives keyboard input",
+      "panel writes frame feedback",
+      "feedback retains its id, selected frame, actor and text",
+      "show the assigned note id without waiting for a handoff receipt",
+      "open original interrupted station recording",
+      "replay ends after the recorded 14700 device samples",
+      "show a link on the verified change",
+      "open the matching review even when another case has the same title",
+      "show the original session link in the choice tab",
+      "show the final request duration and the number of discarded answers",
+      "show the sent frame and actor without the private note text",
+      "exclude feedback added after this input",
+      "compare the model image at frame 1 with the result at frame 5 in the same playtest",
+      "show the original session link in the choice tab",
+      "omit the retry count when the first answer was used",
+      "show the sent frame and actor without the private note text",
+      "show the sent whole-frame note without later feedback",
+      "stay in the choice tab when the matching playtest has been moved",
+      "show the original session link in the choice tab",
+      "do not infer wait time from older frame records",
+      "leave older choices without feedback references",
+      "report the replaced screenshot without showing a different image"
+    ],
+    "feedback": {
+      "id": 1,
+      "seq": 1,
+      "entity": "101",
+      "text": "画面中主相机保持原位。",
+      "time": "2026-12-27T13:35:06.359737+00:00"
+    }
+  },
+  "mcp": {
+    "source": "tests/check_asset_record_errors.py，独立 stdio 会话，以下 8 条错误是主动请求损坏记录的回执。",
+    "log": [
+      "Tool 'get_asset_change' failed: 'Error executing tool get_asset_change: 无法读取 captures/changes/truncated/change.json，请检查文件是否完整。'",
+      "Tool 'apply_asset_change' failed: 'Error executing tool apply_asset_change: 无法读取 captures/changes/truncated/change.json，请检查文件是否完整。'",
+      "Tool 'get_asset_change' failed: 'Error executing tool get_asset_change: captures/changes/array/change.json 应只包含一份修改记录。'",
+      "Tool 'apply_asset_change' failed: 'Error executing tool apply_asset_change: captures/changes/array/change.json 应只包含一份修改记录。'",
+      "Tool 'get_asset_change' failed: 'Error executing tool get_asset_change: 修改记录的编号与目录不符，请核对 captures/changes/mismatch/change.json。'",
+      "Tool 'apply_asset_change' failed: 'Error executing tool apply_asset_change: 修改记录的编号与目录不符，请核对 captures/changes/mismatch/change.json。'",
+      "Tool 'get_asset_change' failed: 'Error executing tool get_asset_change: captures/changes/incomplete/change.json 缺少修改内容。'",
+      "Tool 'apply_asset_change' failed: 'Error executing tool apply_asset_change: captures/changes/incomplete/change.json 缺少修改内容。'",
+      "PASS MCP unreadable records, pending trial, independent apply and undo"
+    ]
+  },
+  "tests": {
+    "work": {
+      "check_asset_edit_recovery": [
+        "Ran 21 tests in 1.239s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 2.159s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 2.839s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 0.735s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 0.562s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 0.947s",
+        "OK"
+      ]
+    },
+    "delivery": {
+      "check_asset_edit_recovery": [
+        "Ran 21 tests in 1.216s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 2.171s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 3.027s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 0.912s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 0.666s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 1.051s",
+        "OK"
+      ]
+    }
+  }
+}

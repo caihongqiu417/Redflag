@@ -92,6 +92,20 @@ class ListItemEdits(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
         self.assertFalse((self.root / "pending.json").exists())
 
+    def test_legacy_edit_without_title_or_base(self):
+        panel = self.tree.with_name("ui.yaml")
+        panel.write_bytes(b"Font: 26\n")
+        path = self.root / "legacy/change.json"
+        path.parent.mkdir(parents=True)
+        font = dict(asset="assets/ui.yaml", field=["Font"], before=26, after=28)
+        write_json(path, dict(id="legacy", state="proposed", operations=[font]))
+
+        self.assertEqual(asset_changes.list_changes(self.project)["changes"][0]["intent"], "legacy")
+        asset_changes.apply(self.project, "legacy")
+        self.assertEqual(panel.read_bytes(), b"Font: 28\n")
+        asset_changes.apply(self.project, "legacy", undo=True)
+        self.assertEqual(panel.read_bytes(), b"Font: 26\n")
+
     def test_undo_legacy_duplicate_id(self):
         # 旧版把第二个文件的 a 改成了 b。撤销时两个 b 都可能是原来的节点。
         folder = self.root / "legacy"
@@ -174,6 +188,31 @@ class AssetEditRecovery(unittest.TestCase):
         self.assertEqual(read_json(path), other)
         self.check_files(self.original, "applied")
 
+    def test_record_disappears_after_both_writes(self):
+        path = self.folder / "change.json"
+        save = asset_changes.replace_bytes
+        for undo in (True, False):
+            with self.subTest(undo=undo):
+                saved = path.read_bytes()
+                before = self.a.read_bytes(), self.b.read_bytes()
+                target = self.original if undo else self.applied
+
+                def interrupt(file, old, new):
+                    save(file, old, new)
+                    if (self.a.read_bytes(), self.b.read_bytes()) == target:
+                        path.unlink()
+
+                with patch.object(asset_changes, "replace_bytes", interrupt), self.assertRaisesRegex(ValueError, "change.json"):
+                    asset_changes.apply(self.project, self.change, undo=undo)
+                self.assertFalse(path.exists())
+                self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), before)
+                self.assertFalse((self.root / "pending.json").exists())
+
+                # 放回作者保存的提案，再执行一次。这也是下一轮的起始状态。
+                path.write_bytes(saved)
+                asset_changes.apply(self.project, self.change, undo=undo)
+                self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), target)
+
     def test_read_only_history(self):
         # 同名记录按编号区分。查看列表时不应恢复未完成的写入。
         other = self.root / "other"
@@ -195,6 +234,25 @@ class AssetEditRecovery(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "编号"):
             asset_changes.get_change(self.project, "wrong")
         self.assertEqual(journal.read_bytes(), b"{}")
+
+    def test_mismatched_record_keeps_pending_journal(self):
+        # 同名文件可能被另一笔“已应用”的记录覆盖。此时还不能认定本次写入已完成。
+        journal = self.root / "pending.json"
+        write_json(journal, dict(id=self.change, next="applied", assets=["assets/a.yaml", "assets/b.yaml"], attempted=2))
+        pending = journal.read_bytes()
+        path = self.folder / "change.json"
+        saved = path.read_bytes()
+        write_json(path, dict(read_json(path), id="other"))
+
+        with self.assertRaisesRegex(ValueError, "编号"):
+            asset_changes.recover(self.project, self.root)
+        self.assertEqual(journal.read_bytes(), pending)
+        self.assertEqual(read_json(path)["id"], "other")
+        self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), self.applied)
+
+        path.write_bytes(saved)
+        asset_changes.recover(self.project, self.root)
+        self.check_files(self.applied, "applied")
 
     @unittest.skipUnless(sys.platform == "win32", "Windows 文件共享")
     def test_reader_finishes_during_undo(self):

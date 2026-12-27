@@ -8,6 +8,7 @@
 
 namespace Redflag
 {
+    /* 创作审查面板只保存选中的提案。定时刷新时，单条损坏的记录仍可按编号查找。 */
     class AssetChangeReview
     {
       public:
@@ -19,8 +20,7 @@ namespace Redflag
       private:
         struct Item
         {
-            std::filesystem::path File;
-            std::string Intent;
+            std::string ID, Title;
         };
 
         void Refresh();

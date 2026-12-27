@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-27",
+  "baseline": "91d64b7e / e67875d5",
+  "fixture": "将另一份提案的 change.json 截断为 {\"id\": 。在同一面板内选中损坏项、切换到正常项并触发按钮。再选回损坏项，恢复原文件，等面板刷新后再次操作。另测查看中的提案在刷新时损坏。",
+  "method": "独立测试程序在真实 AssetChangeReview、RunForgeTool 和 ImGui 上调用 Select 与 ActivateItem，核对控件文字和磁盘文件。使用维修站和维修间的临时副本，未运行完整游戏。",
+  "old_message": "yaml-cpp: error at line 1, column 1: end of map flow not found",
+  "new_message": "文件已保存。重新打开该资产后可以看到修改。",
+  "cases": [
+    {
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "apply",
+      "before": 26,
+      "baseline_visible": false,
+      "baseline_after": 26,
+      "current_visible": true,
+      "current_after": 28,
+      "damaged_file_preserved": true,
+      "damaged_selection_no_stale_fields_or_buttons": true,
+      "repair_in_same_panel": "assets/ai/watt.tree.yaml",
+      "after_repair_and_click": "收集补给",
+      "sha256_before": "cfea68b90dd7d752cca31ff1cc4cf4ec8bae1c9da6a0aa27d821092a56943766",
+      "sha256_after": "6a8c1501c3d960f3ef4f924bafa482403cb42e3e337a7c861699278836ea28c9"
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "undo",
+      "before": 28,
+      "baseline_visible": false,
+      "baseline_after": 28,
+      "current_visible": true,
+      "current_after": 26,
+      "damaged_file_preserved": true,
+      "damaged_selection_no_stale_fields_or_buttons": true,
+      "repair_in_same_panel": "assets/ai/watt.tree.yaml",
+      "after_repair_and_click": "收集物资",
+      "sha256_before": "6a8c1501c3d960f3ef4f924bafa482403cb42e3e337a7c861699278836ea28c9",
+      "sha256_after": "cfea68b90dd7d752cca31ff1cc4cf4ec8bae1c9da6a0aa27d821092a56943766"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "apply",
+      "before": "收集物资",
+      "baseline_visible": false,
+      "baseline_after": "收集物资",
+      "current_visible": true,
+      "current_after": "收集补给",
+      "damaged_file_preserved": true,
+      "damaged_selection_no_stale_fields_or_buttons": true,
+      "repair_in_same_panel": "assets/ui/panel.yaml",
+      "after_repair_and_click": 28,
+      "sha256_before": "f487bfd385cbf49d0e998f41c57e0996d05d38ad4b2cbb7c29d13d3d6afb4f59",
+      "sha256_after": "47eddabaeb03e89366debdb2266db62f2a7a6c13c1865eece33aefee455dbf59"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "undo",
+      "before": "收集补给",
+      "baseline_visible": false,
+      "baseline_after": "收集补给",
+      "current_visible": true,
+      "current_after": "收集物资",
+      "damaged_file_preserved": true,
+      "damaged_selection_no_stale_fields_or_buttons": true,
+      "repair_in_same_panel": "assets/ui/panel.yaml",
+      "after_repair_and_click": 26,
+      "sha256_before": "47eddabaeb03e89366debdb2266db62f2a7a6c13c1865eece33aefee455dbf59",
+      "sha256_after": "f487bfd385cbf49d0e998f41c57e0996d05d38ad4b2cbb7c29d13d3d6afb4f59"
+    }
+  ]
+}

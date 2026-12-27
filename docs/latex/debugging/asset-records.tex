@@ -1,0 +1,49 @@
+\clearpage
+\section{损坏记录与保存恢复}
+
+点击一次「应用到项目文件」，可以同时把维修间的提示字号从 26 调到 28，把维修站行为树中 4 号节点的名称从「收集物资」改为「收集补给」。测试用的是两个项目的副本。我们在两份文件都写好、程序准备将提案标为“已应用”时，移走了这笔提案的 \code{change.json}。
+
+旧版报告保存失败。再次打开文件，两个新值却都还在。程序写入前已经保存了两份原文，但出错后它又去读刚刚丢失的提案，还没来得及恢复文件就再次报错。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[rounded corners=4pt,draw=line] (0,0) rectangle (15.5,3.65);
+\node[anchor=west,text=blue,font=\small\bfseries] at (.32,3.17) {应用时的磁盘内容};
+\node[module,text width=3.62cm,minimum height=1.35cm] (a) at (2.52,1.93) {点击前\\26~~收集物资};
+\node[module,fill=warm,text width=3.62cm,minimum height=1.35cm] (b) at (7.75,1.93) {两份资产已写入\\28~~收集补给};
+\node[module,text width=3.62cm,minimum height=1.35cm] (c) at (12.98,1.93) {保存失败后\\26~~收集物资};
+\draw[flow] (a.east) -- (b.west);
+\draw[flow] (b.east) -- (c.west);
+\node[text=muted] at (7.75,.58) {先保存两份原文，再写入新值。发现提案文件丢失后，按相反的顺序还原。};
+\end{tikzpicture}
+\caption*{按实测结果重画。箭头表示时间顺序，方框里依次写出提示字号（像素）和节点名称。}
+\end{figure}
+
+\subsection*{本次保存和重启恢复}
+
+程序在内存中记下了文件的写入顺序。新版按这个顺序从后往前逐个核对。以第一个文件为例，\code{0.before} 存着点击前的原文，\code{0.after} 存着这次准备写入的内容。下面是 \path{scripts/redflag_mcp/asset_changes.py} 中 \code{\_rollback} 的判断，错误提示略去。
+
+\begin{Code}
+if current == after:                       # 磁盘里还是本次写入的内容
+    replace_bytes(path, after, before)     # 替换前再核对一次
+elif current != before:                    # 有人又改过这个文件
+    raise ValueError(...)                  # 保留现场，等待作者核对
+\end{Code}
+
+如果程序已经退出，重启时要先读 \code{pending.json}。这份日志写明当时保存的是哪一笔修改、打算把它改成什么状态。即使另一份记录也写着“已应用”，只要编号对不上，就要留下日志。否则程序会误以为上一次保存已经完成。
+
+\noindent\begin{tabularx}{\linewidth}{L{22mm}Y Y Y}
+\toprule
+操作 & 点击前 & 旧版报错后 & 新版报错后 \\
+\midrule
+应用 & 26~~收集物资 & 28~~收集补给 & 26~~收集物资 \\
+撤销 & 28~~收集补给 & 26~~收集物资 & 28~~收集补给 \\
+\bottomrule
+\end{tabularx}
+
+两次测试中，新版都完整保留了作者另加的备注。放回对应的提案后再点一次，才会保存目标值。若作者在保存途中又改了文件，程序会保留有冲突的文件和日志，等待核对。
+
+在 Forge 的「资产修改」里选中读不出的记录，面板会显示它的位置，其他提案仍能查看。Agent 可从 \code{playtest.unreadable\_changes} 取得相同的编号。自动调参会等到这些记录可以核对后，再处理上次没测完的修改。
+
+\note{旧版为 e67875d5。逐次结果见 \path{output/validation/ai-iterate-records/rollback.json}。测试使用临时资产副本，未在游戏运行中修改关卡。}

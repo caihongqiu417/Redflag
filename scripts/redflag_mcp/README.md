@@ -110,6 +110,8 @@ Forge 的「角色创作 → 表格」也可以导出和导入这三种表。除
 
 　　用 `apply_asset_change(change=编号, version=刚核对的版本)` 保存。撤销时先查看保存后的版本，再调用同一工具并加上 `undo=True`。遇到版本冲突，先重读提案，再决定是否接受新的内容。游戏运行或暂停时都有自己的场景副本，重新从已保存的场景开局即可测试新尺寸。[会话交接](../../docs/Creation-Review.md#接手已有提案) · [字段修改与撤销](asset_changes.py) · [使用临时项目的验收脚本](../../tests/check_component_authoring.py)
 
+　　若 `get_capabilities` 返回的 `playtest.unreadable_changes` 中有编号，按编号查 `list_asset_changes` 中的 `error` 或调用 `get_asset_change`。其他正常提案仍可审阅。自动调参会先停下，等待核对未完成的记录。[损坏记录与恢复](../../docs/Creation-Review.md#读不出的修改记录)
+
 ## 项目的界面图片
 
 先用 `list_ui_layouts` 找到当前游戏的布局，用 `inspect_ui_layout` 看哪些文字和图片正在使用。假设维修站的工单图叫 `ticket`，想换成另一张 PNG，就把布局路径、`ticket`、刚读到的原文件名和新图在项目里的路径交给 `set_ui_sprite`。已有布局中的字号、文字间距和其他图片都能保留。重新打开游戏就可以在真实画面上检查。换一个游戏时，用 `REDFLAG_PROJECT` 指向那个项目的根目录，仍用这一组工具。[图片导入与生成](../../docs/Creator-Images.md)

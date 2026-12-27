@@ -41,12 +41,14 @@ WORKFLOWS = {
                  "用 explore_playtest 试玩，revise_playtest 只提议。要让本地模型自动修改和复测，用 iterate_playtest。"
                  "若只缺 finish_events 指定的事件，确认操作权仍在 AI 手里，再继续本局。用 evaluate_playtest 核对 finish_event 和其他检查结果。"
                  "用 reviews 查看每次与原局的对照，kept_change 表示最终保留的修改。遇到 feedback_changed 先读新意见。"
-                 "playtest.pending_trials 列出复测未确认的改动，也包含正在试玩的改动。下一轮自动调参先恢复已中断的试改，冲突时核对作者的编辑。",
+                 "playtest.pending_trials 列出复测未确认的改动，也包含正在试玩的改动。下一轮自动调参先恢复已中断的试改。"
+                 "若 playtest.unreadable_changes 列出了编号，请先核对相应的 change.json，保留原件与快照。",
                  "inspect_playtest_profile begin_playtest read_playtest read_playtest_image control_playtest evaluate_playtest "
                  "comment_playtest read_job_timeline explore_playtest revise_playtest iterate_playtest", ["redflag-async-performance"]),
     "review": ("比较、保存与撤销资产改动",
                "用资产名、字段、原值与新值提出修改，把依据留给作者。按稳定编号选中列表项，保留用于查找的字段。例如按 ID 选行为树节点，改 Name。"
                "接手已有修改时，先用 list_asset_changes 找编号，再用 get_asset_change 核对字段和理由。"
+               "带 error 的记录请按编号检查原文件，仍可单独审阅其他提案。"
                "应用和撤销都传入刚核对的 version。记录有变化时先重读差异，不能直接用新版本重试。"
                "单局回看时用 publish_creation_review 发布局号和试玩配置。给 get_creation_review 传 input_id 可查一次模型选择的原图、按键和结果。"
                "将 seen 或 result 的 file 交给 read_review_image 查看已发布的图片，也可用 hud_text 中的区域复查局部。"

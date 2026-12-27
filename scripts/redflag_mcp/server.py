@@ -439,7 +439,7 @@ def get_capabilities() -> dict[str, object]:
                                 "inspect_playtest_profile","read_playtest_image"],
                         "profiles": sorted(p.relative_to(FORGE/"assets/playtests").as_posix() for p in (FORGE/"assets/playtests").rglob("*.json")),
                         "human_control":"Forge / F6","native_events":"Redflag.Playtest.Record",
-                        "pending_trials": asset_changes.pending_trials(FORGE)},
+                        **asset_changes.trial_status(FORGE)},
             "environment": {"source": "saved scene", "tools": ["inspect_environment", "set_zone_description"]},
             "render_settings": {"source": "saved scene", "tools": ["get_render_settings", "set_scene_exposure"]},
             "packaging": {"tools": ["package_scene"], "kinds": ["scene_assets", "local_player_debug"],
