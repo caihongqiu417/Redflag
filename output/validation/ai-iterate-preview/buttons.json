@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-28",
+  "method": "用真实 ImGui 按钮处理按下和松开。替换原提案后，核对松开时磁盘原文保留，重新查看后再点击才会保存。",
+  "timing": {
+    "before": "松开时面板还没刷新",
+    "edge": "松开当帧刷新",
+    "held": "按住时刷新，稍后松开"
+  },
+  "cases": [
+    {
+      "timing": "before",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "apply",
+      "shown": 28,
+      "original": 26,
+      "replaced": 42,
+      "after_release": 26,
+      "after_confirmation": 42,
+      "raw_message": "修改记录已更新。请重新查看原值和新值，再决定是否应用或撤销。"
+    },
+    {
+      "timing": "before",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "undo",
+      "shown": 26,
+      "original": 28,
+      "replaced": 12,
+      "after_release": 28,
+      "after_confirmation": 12,
+      "raw_message": "修改记录已更新。请重新查看原值和新值，再决定是否应用或撤销。"
+    },
+    {
+      "timing": "before",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "apply",
+      "shown": "收集补给",
+      "original": "收集物资",
+      "replaced": "改采矿石",
+      "after_release": "收集物资",
+      "after_confirmation": "改采矿石",
+      "raw_message": "修改记录已更新。请重新查看原值和新值，再决定是否应用或撤销。"
+    },
+    {
+      "timing": "before",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "undo",
+      "shown": "收集物资",
+      "original": "收集补给",
+      "replaced": "搬运货物",
+      "after_release": "收集补给",
+      "after_confirmation": "搬运货物",
+      "raw_message": "修改记录已更新。请重新查看原值和新值，再决定是否应用或撤销。"
+    },
+    {
+      "timing": "edge",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "apply",
+      "shown": 28,
+      "original": 26,
+      "replaced": 42,
+      "after_release": 26,
+      "after_confirmation": 42,
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "edge",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "undo",
+      "shown": 26,
+      "original": 28,
+      "replaced": 12,
+      "after_release": 28,
+      "after_confirmation": 12,
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "edge",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "apply",
+      "shown": "收集补给",
+      "original": "收集物资",
+      "replaced": "改采矿石",
+      "after_release": "收集物资",
+      "after_confirmation": "改采矿石",
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "edge",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "undo",
+      "shown": "收集物资",
+      "original": "收集补给",
+      "replaced": "搬运货物",
+      "after_release": "收集补给",
+      "after_confirmation": "搬运货物",
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "held",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "apply",
+      "shown": 28,
+      "original": 26,
+      "replaced": 42,
+      "after_release": 26,
+      "after_confirmation": 42,
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "held",
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "undo",
+      "shown": 26,
+      "original": 28,
+      "replaced": 12,
+      "after_release": 28,
+      "after_confirmation": 12,
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "held",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "apply",
+      "shown": "收集补给",
+      "original": "收集物资",
+      "replaced": "改采矿石",
+      "after_release": "收集物资",
+      "after_confirmation": "改采矿石",
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    },
+    {
+      "timing": "held",
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "undo",
+      "shown": "收集物资",
+      "original": "收集补给",
+      "replaced": "搬运货物",
+      "after_release": "收集补给",
+      "after_confirmation": "搬运货物",
+      "raw_message": "修改记录已更新，请重新核对原值和新值。"
+    }
+  ]
+}

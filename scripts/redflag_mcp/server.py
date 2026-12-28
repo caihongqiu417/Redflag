@@ -263,10 +263,10 @@ def list_asset_changes(offset: int = 0, limit: int = 10) -> dict[str, object]:
 
 
 @app.tool(annotations=READ_ONLY)
-def get_asset_change(change: str) -> dict[str, object]:
-    """查看这笔修改记录中的原值、新值、理由与版本。应用或撤销时请带上本次核对的 version。"""
+def get_asset_change(change: str, preview: bool = False) -> dict[str, object]:
+    """查看原值、新值、理由与版本。preview=true 按磁盘现状预演应用或撤销，不写文件。先看 preview.ready 和 message，保存时传回本次核对的 version。"""
     try:
-        return asset_changes.get_change(FORGE, change)
+        return asset_changes.get_change(FORGE, change, preview=preview)
     except (OSError, ValueError) as error:
         raise ToolError(str(error)) from error
 

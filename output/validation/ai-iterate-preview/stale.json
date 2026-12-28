@@ -1,0 +1,89 @@
+{
+  "method": "面板启动异步预览后，在显示「正在核对项目文件」的这一帧更换同一编号的提案，逐帧检查没有旧的预览结果。等待显示新版本，手动再预览。两次预览中除了测试主动替换的 change.json 外，所有文件原文和写入时间不变。",
+  "timing": {
+    "swap": "立即替换",
+    "defer": "暂缓面板下一帧，1.2 秒后替换再绘制"
+  },
+  "cases": [
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "apply",
+      "timing": "swap",
+      "old_target": 28,
+      "new_target": 32,
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "undo",
+      "timing": "swap",
+      "old_target": 26,
+      "new_target": 32,
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "apply",
+      "timing": "swap",
+      "old_target": "收集补给",
+      "new_target": "寻找材料",
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "undo",
+      "timing": "swap",
+      "old_target": "收集物资",
+      "new_target": "寻找材料",
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "apply",
+      "timing": "defer",
+      "old_target": 28,
+      "new_target": 32,
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "undo",
+      "timing": "defer",
+      "old_target": 26,
+      "new_target": 32,
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "apply",
+      "timing": "defer",
+      "old_target": "收集补给",
+      "new_target": "寻找材料",
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "undo",
+      "timing": "defer",
+      "old_target": "收集物资",
+      "new_target": "寻找材料",
+      "old_preview_visible": false,
+      "after_replacement": "修改记录已更新，请重新核对原值和新值。",
+      "after_new_preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。"
+    }
+  ]
+}

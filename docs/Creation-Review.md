@@ -363,6 +363,18 @@ $python = ".\bin-int\redflag-mcp\Scripts\python.exe"
 
 　　在仓库根目录用安装了 MCP 依赖的 Python 运行 `python tests/check_asset_handoff.py` 可复测两个会话交接。Forge 中打开「窗口 → 创作审查 → 资产修改 · 提案的交接与复核」，可以逐项对照[按钮实测值](../output/validation/ai-iterate-handoff/buttons.json)。[排错记录](../output/pdf/Redflag-Asset-Handoff.pdf)
 
+## 保存前的文件预览
+
+　　在「窗口 → 创作审查 → 资产修改」选中这笔字号提案，点「预览文件改动」。假如你已经把字号改到 32 并保存，面板会告诉你，文件里的 `Elements / Text = prompt / Font` 原本应为 26，现在为 32。想保留 32 就停在这里。若仍想调整，先和作者核对，再以 32 为原值提出新改动。
+
+　　应用过的提案，表格左列是撤销前应该读到的值，右列是撤销后要恢复的值。点预览只会检查文件。对一笔尚未确认的试改也是如此，点「撤销这次试改」才会写回。
+
+　　Agent 调用 `get_asset_change(change=编号, preview=true)` 得到相同的判断。原来的 `operations` 仍按提案方向排列。`preview.action` 为 `apply` 时从原值改到新值，为 `undo` 时方向相反。`preview.ready` 为假时，`preview.message` 提示第一处问题，`files` 为空。遇到未完成的保存，预览会留下 `pending.json` 供核对。旧服务可能只返回提案，缺少 `preview` 时不能认定检查通过。
+
+　　预览通过后，`preview.files` 中每个文件都有相对路径 `asset` 和两份 SHA-256 摘要。`before_sha256` 对应刚读到的文件，`after_sha256` 对应按这次操作准备写入的完整内容。可以用它核对注释、引号和换行是否按预期保留。若预览后作者改了另一处，保存时会合并新的内容，整份文件的摘要也会随之改变。若改了同一处，保存会停止。
+
+　　预览只检查磁盘上的内容，读不到编辑器里尚未保存的修改，也不占用文件或保证之后有写入权限。在仓库根目录用安装了 MCP 依赖的 Python 运行 `python tests/check_asset_preview.py`，可复测同时调整维修间和维修站两个文件的情况。[面板实测](../output/validation/ai-iterate-preview/preview.json) · [预览后手工修改](../output/validation/ai-iterate-preview/late-edit.json) · [排错记录](../output/pdf/Redflag-Asset-Preview.pdf)
+
 ## 读不出的修改记录
 
 　　打开「窗口 → 创作审查 → 资产修改」，展开「修改记录」。假如调整提示字号的提案只写了一半，这一行会显示「无法读取」和编号。选中它，面板会给出 `captures/changes/编号/change.json` 的位置。如果刚才还看得见这份提案，下一次刷新会收起旧值和按钮。切到另一笔正常提案，仍可查看、应用和撤销。

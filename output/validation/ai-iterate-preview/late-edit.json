@@ -1,0 +1,41 @@
+{
+  "method": "先预览通过，再手改同一字段，实际点击保存。检查资产文件和 change.json 均未变化。首次按保存时会创建 .writer 锁文件，纠正后再预览并正式保存。",
+  "cases": [
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "apply",
+      "manual": 32,
+      "notice": "panel.yaml 的 Elements / Text = prompt / Font 已改变。预期值为 26，当前值为 32。",
+      "created_writer_lock": true,
+      "user_value_preserved": true,
+      "written": 28
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "action": "undo",
+      "manual": 32,
+      "notice": "panel.yaml 的 Elements / Text = prompt / Font 已改变。预期值为 28，当前值为 32。",
+      "created_writer_lock": false,
+      "user_value_preserved": true,
+      "written": 26
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "apply",
+      "manual": "寻找材料",
+      "notice": "watt.tree.yaml 的 Nodes / ID = 4 / Name 已改变。预期值为 '收集物资'，当前值为 '寻找材料'。",
+      "created_writer_lock": true,
+      "user_value_preserved": true,
+      "written": "收集补给"
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "undo",
+      "manual": "寻找材料",
+      "notice": "watt.tree.yaml 的 Nodes / ID = 4 / Name 已改变。预期值为 '收集补给'，当前值为 '寻找材料'。",
+      "created_writer_lock": false,
+      "user_value_preserved": true,
+      "written": "收集物资"
+    }
+  ]
+}

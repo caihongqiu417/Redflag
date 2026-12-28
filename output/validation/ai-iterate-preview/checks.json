@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-28",
+  "method": "用工作区的 Release 静态库编译独立验收程序，运行真实的 Forge 控件与 Vulkan 设备。check_review_controls.py 改用这份程序和临时输出目录。未替换完整编辑器，未启动游戏。两个版本各运行同一组 Python 脚本，耗时仅为测试日志。",
+  "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "window": [
+    1920,
+    1080
+  ],
+  "panel": [
+    "open local playtest",
+    "preview leaves the proposed brightness untouched",
+    "real Apply button completes",
+    "apply preserves the author's other field",
+    "real Undo button completes",
+    "undo restores only Brightness",
+    "preview shows the manual brightness before saving",
+    "conflicting same field is preserved",
+    "preview keeps the trial active until the author chooses undo",
+    "undo unconfirmed changes from the Forge panel",
+    "trial rollback keeps the manual note",
+    "human takes over in the panel",
+    "panel hands control back to the agent",
+    "actor selector opened",
+    "comment text box receives keyboard input",
+    "panel writes frame feedback",
+    "feedback retains its id, selected frame, actor and text",
+    "show the assigned note id without waiting for a handoff receipt",
+    "open original interrupted station recording",
+    "replay ends after the recorded 14700 device samples",
+    "show a link on the verified change",
+    "open the matching review even when another case has the same title",
+    "show the original session link in the choice tab",
+    "show the final request duration and the number of discarded answers",
+    "show the sent frame and actor without the private note text",
+    "exclude feedback added after this input",
+    "compare the model image at frame 1 with the result at frame 5 in the same playtest",
+    "show the original session link in the choice tab",
+    "omit the retry count when the first answer was used",
+    "show the sent frame and actor without the private note text",
+    "show the sent whole-frame note without later feedback",
+    "stay in the choice tab when the matching playtest has been moved",
+    "show the original session link in the choice tab",
+    "do not infer wait time from older frame records",
+    "leave older choices without feedback references",
+    "report the replaced screenshot without showing a different image"
+  ],
+  "work": {
+    "base": "2db5b0c5",
+    "tests": {
+      "check_asset_edit_recovery": [
+        "Ran 23 tests in 6.970s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_preview": [
+        "PASS MCP read-only preview, pending journal, live conflicts, exact apply and undo"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 5.918s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 13.962s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 1.602s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 1.019s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 6.413s",
+        "OK"
+      ]
+    }
+  },
+  "delivery": {
+    "base": "56cafdc9",
+    "tests": {
+      "check_asset_edit_recovery": [
+        "Ran 23 tests in 7.014s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_preview": [
+        "PASS MCP read-only preview, pending journal, live conflicts, exact apply and undo"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 5.930s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 5.895s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 2.817s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 5.525s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 2.197s",
+        "OK"
+      ]
+    }
+  }
+}

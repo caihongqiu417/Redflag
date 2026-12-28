@@ -184,8 +184,19 @@ try
     };
     const fs::path file = project / "assets/presentation.yaml";
     const fs::path record = project / "captures/changes" / change / "change.json";
+    auto preview = [&](const char* log, const char* expected) {
+        click("预览文件改动");
+        return wait([&] {
+            std::ifstream input(project / log);
+            const std::string text(std::istreambuf_iterator<char>(input), {});
+            return text.find(expected) != std::string::npos;
+        }, log);
+    };
 
     // 人改说明文字，工具改亮度。应用和撤销都从当前磁盘内容开始。
+    Require(preview("apply-preview.log", "应用将写入 1 个文件") &&
+                Read(record)["state"].Scalar() == "proposed" && Read(file)["Brightness"].as<int>() == 18,
+            "preview leaves the proposed brightness untouched");
     click("应用到项目文件");
     Require(wait([&] { return Read(record)["state"].Scalar() == "applied"; }), "real Apply button completes");
     Require(Read(file)["Brightness"].as<int>() == 30 && Read(file)["Caption"].Scalar() == "人工修改",
@@ -208,6 +219,9 @@ try
         std::ofstream output(file);
         output << "Brightness: 21\nCaption: 人工修改\n";
     }
+    Require(preview("conflict-preview.log", "当前值为 21") &&
+                Read(record)["state"].Scalar() == "undone" && Read(file)["Brightness"].as<int>() == 21,
+            "preview shows the manual brightness before saving");
     click("应用到项目文件");
     for (int i = 0; i < 90; ++i)
     {
@@ -222,6 +236,10 @@ try
     {
         const fs::path trial = project / "captures/changes" / argv[5] / "change.json";
         changes.Select(argv[5]);
+        frame();
+        Require(preview("trial-preview.log", "撤销将写入 1 个文件") && Read(trial)["trial"].IsDefined() &&
+                    Read(project / "assets/speed.yaml")["Walk"].as<int>() == 2,
+                "preview keeps the trial active until the author chooses undo");
         Require(wait([&] {
                     if (Read(trial)["state"].Scalar() == "undone") return true;
                     ImGui::ActivateItem(window->GetID("撤销这次试改"));

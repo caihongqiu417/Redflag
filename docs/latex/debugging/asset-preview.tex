@@ -1,0 +1,50 @@
+\clearpage
+\section{保存前的文件预览}
+
+维修间的操作提示原来用 26 像素的字。Agent 提议改成 28，作者试过以后把字号调到了 32，自己保存了文件。此时打开旧版 Forge，面板仍然写着 26 和 28。两个数字都来自同一份提案。直到点下「应用到项目文件」，程序才读取界面文件，发现字号已经变了。
+
+现在打开「窗口 → 创作审查 → 资产修改」，选好提案，点「预览文件改动」。面板会指出冲突出在 \code{panel.yaml} 里名为 \code{prompt} 的提示文字上。要保留作者的字号，可以直接停在这里。如果双方决定在 32 的基础上继续调整，就按 32 重新提出修改。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[rounded corners=4pt,draw=line] (0,0) rectangle (15.5,3.5);
+\node[anchor=west,text=blue,font=\small\bfseries] at (.32,3.03) {预览通过后，作者又修改了字号};
+\node[module,text width=3.72cm,minimum height=1.24cm] (a) at (2.55,1.84) {点击预览\\文件中是 26，拟改为 28};
+\node[module,fill=warm,text width=3.72cm,minimum height=1.24cm] (b) at (7.75,1.84) {作者另存修改\\文件中的字号变成 32};
+\node[module,text width=3.72cm,minimum height=1.24cm] (c) at (12.95,1.84) {点击应用\\提示冲突，文件保留 32};
+\draw[flow] (a.east) -- (b.west);
+\draw[flow] (b.east) -- (c.west);
+\node[text=muted] at (7.75,.56) {上一次预览只说明当时读到了什么。点击应用时，程序会再读一遍文件。};
+\end{tikzpicture}
+\caption*{按面板测试结果重画。箭头表示操作顺序，字号单位为像素。}
+\end{figure}
+
+\subsection*{应用和撤销的核对顺序}
+
+应用时，程序先找提案里的原值。撤销时顺序反过来，要先确认作者仍在使用上次写入的新值。下表记录了在两个项目的副本里手动改过同一处之后，面板读到的内容。四次预览都报告了冲突。
+
+\noindent\begin{tabularx}{\linewidth}{Y L{16mm}L{25mm}L{25mm}L{26mm}}
+\toprule
+项目与字段 & 操作 & 预期值 & 文件现值 & 拟写入的值 \\
+\midrule
+维修间的提示字号 & 应用 & 26 & 32 & 28 \\
+维修间的提示字号 & 撤销 & 28 & 32 & 26 \\
+维修站的 4 号节点名称 & 应用 & 收集物资 & 寻找材料 & 收集补给 \\
+维修站的 4 号节点名称 & 撤销 & 收集补给 & 寻找材料 & 收集物资 \\
+\bottomrule
+\end{tabularx}
+
+Forge 和 MCP 共用 \path{scripts/redflag_mcp/asset_changes.py} 中的 \code{\_prepare\_files}。它先读磁盘原文，再在内存里改指定字段。撤销还要恢复原来的引号、换行和数字写法。下面是同文件中 \code{rewrite} 核对字段的节选，错误消息略去。
+
+\begin{Code}
+expected, value = (op["after"], op["before"]) if reverse else (op["before"], op["after"])
+node = selected_node(tree, field, shared)              # 按字段路径找到提示字号
+current = yaml.constructor.construct_object(node, deep=True)
+if not same_value(current, expected):                  # 作者改过同一处，停止整笔修改
+    raise ValueError(...)
+\end{Code}
+
+Agent 调用 \code{get\_asset\_change} 时加上 \code{preview=true}。若 \code{preview.ready} 为假，先读 \code{message} 里的第一处问题。预览通过后，仍要核对提案理由。尚未保存的编辑器内容不会出现在这次检查里。
+
+\note{对照版本 56cafdc9。用独立测试程序运行 Forge 面板和后台工具。逐次结果见 \path{output/validation/ai-iterate-preview/preview.json} 和同目录的 \code{late-edit.json}。}

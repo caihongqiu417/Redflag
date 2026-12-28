@@ -1,0 +1,72 @@
+{
+  "method": "从仓库根目录取维修站和维修间的资产副本，用新启动的 MCP 服务处理同一笔跨文件提案。每次预览后立即保存，再读回两份文件。撤销前另存一行作者备注。",
+  "operations": [
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "before": "收集物资",
+      "after": "收集补给"
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "before": 26,
+      "after": 28
+    }
+  ],
+  "apply": {
+    "action": "apply",
+    "ready": true,
+    "files": [
+      {
+        "asset": "assets/ai/watt.tree.yaml",
+        "before_sha256": "8f9a56284067e256ae5dddbe8a708d979b163ef2dd66b09064cf0eb4abc2e773",
+        "after_sha256": "d1693e4359fa136147af2414472334d1a59821257fbe31dd7ce405c0639390d0",
+        "actual_before_sha256": "8f9a56284067e256ae5dddbe8a708d979b163ef2dd66b09064cf0eb4abc2e773",
+        "actual_after_sha256": "d1693e4359fa136147af2414472334d1a59821257fbe31dd7ce405c0639390d0"
+      },
+      {
+        "asset": "assets/ui/panel.yaml",
+        "before_sha256": "d70dc7ac5b81e11cce8a59214195ac338463a3b7568d915af58a98e7a1df1adc",
+        "after_sha256": "948d57d18030efe034db3499d05b5f549f5da449fb479b2f715748eb4f830c42",
+        "actual_before_sha256": "d70dc7ac5b81e11cce8a59214195ac338463a3b7568d915af58a98e7a1df1adc",
+        "actual_after_sha256": "948d57d18030efe034db3499d05b5f549f5da449fb479b2f715748eb4f830c42"
+      }
+    ],
+    "message": "上次预览通过，应用将写入 2 个文件。保存时会重新核对。"
+  },
+  "undo": {
+    "action": "undo",
+    "ready": true,
+    "files": [
+      {
+        "asset": "assets/ui/panel.yaml",
+        "before_sha256": "948d57d18030efe034db3499d05b5f549f5da449fb479b2f715748eb4f830c42",
+        "after_sha256": "d70dc7ac5b81e11cce8a59214195ac338463a3b7568d915af58a98e7a1df1adc",
+        "actual_before_sha256": "948d57d18030efe034db3499d05b5f549f5da449fb479b2f715748eb4f830c42",
+        "actual_after_sha256": "d70dc7ac5b81e11cce8a59214195ac338463a3b7568d915af58a98e7a1df1adc"
+      },
+      {
+        "asset": "assets/ai/watt.tree.yaml",
+        "before_sha256": "83bf8e4762e71ef9122074d17804daa470bc9d5dbef8bee0e62444b4542ff223",
+        "after_sha256": "ce9cb9d11082030c9bd033c331daeb75ba66405bfef4696734aab1daaf87beb1",
+        "actual_before_sha256": "83bf8e4762e71ef9122074d17804daa470bc9d5dbef8bee0e62444b4542ff223",
+        "actual_after_sha256": "ce9cb9d11082030c9bd033c331daeb75ba66405bfef4696734aab1daaf87beb1"
+      }
+    ],
+    "message": "上次预览通过，撤销将写入 2 个文件。保存时会重新核对。"
+  },
+  "author_note_preserved": true
+}

@@ -10,6 +10,10 @@ import asset_changes
 
 def execute(request):
     # “001”“true”也可能是玩家写的文字。只在协议指定的数字和开关字段上转换类型。
+    if request["action"] == "preview-asset-change":
+        view = asset_changes.get_change(Path(request["project"]), request["change"], preview=True)
+        asset_changes.check_version(view["version"], request["version"])
+        return view["preview"]
     if request["action"] == "asset-change":
         return asset_changes.apply(Path(request["project"]), request["change"], request["undo"] == "true",
                                    version=request.get("version"))

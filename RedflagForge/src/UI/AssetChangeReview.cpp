@@ -124,7 +124,22 @@ namespace Redflag
             m_ID = m_Items.front().ID;
     }
 
-    //========== 查看、应用与撤销 ==========
+    //========== 预览、应用与撤销 ==========
+
+    void AssetChangeReview::StartTask(bool preview, bool undo)
+    {
+        YAML::Node request;
+        request["action"] = preview ? "preview-asset-change" : "asset-change";
+        request["project"] = m_Project.u8string();
+        request["change"] = m_ID;
+        request["version"] = m_Version;
+        request["undo"] = undo;
+
+        // 读场景和核对字段放到后台。面板仍会刷新，返回时只展示同一份提案的预览。
+        m_PreviewVersion = preview ? m_Version : "";
+        m_Message = preview ? "正在核对项目文件…" : "正在保存…";
+        m_Task = std::async(std::launch::async, RunForgeTool, "forge_review.py", request);
+    }
 
     std::string AssetChangeReview::Draw()
     {
@@ -133,11 +148,17 @@ namespace Redflag
             if (m_Task.valid() && m_Task.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
             {
                 const YAML::Node result = m_Task.get();
-                m_Message =
-                    result["error"] ? result["error"].as<std::string>() : "文件已保存。重新打开该资产后可以看到修改。";
-                m_Version.clear();
+                if (m_PreviewVersion.empty())
+                {
+                    m_Message = result["error"] ? result["error"].Scalar() : "文件已保存。重新打开该资产后可以看到修改。";
+                    m_Version.clear();
+                }
+                else if (m_PreviewVersion == m_Version)
+                    m_Message = result["error"] ? result["error"].Scalar() : result["message"].Scalar();
+
                 m_NextPoll = 0;
             }
+
             bool changed = false;
             if (ImGui::GetTime() >= m_NextPoll)
             {
@@ -201,11 +222,11 @@ namespace Redflag
                 if (ImGui::BeginTable("修改值", 2, ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_BordersInnerV))
                 {
                     ImGui::TableNextColumn();
-                    ImGui::TextDisabled("原值");
-                    ImGui::TextWrapped("%s", YAML::Dump(edit["before"]).c_str());
+                    ImGui::TextDisabled(applied ? "撤销前应为" : "原值");
+                    ImGui::TextWrapped("%s", YAML::Dump(edit[applied ? "after" : "before"]).c_str());
                     ImGui::TableNextColumn();
-                    ImGui::TextDisabled("新值");
-                    ImGui::TextWrapped("%s", YAML::Dump(edit["after"]).c_str());
+                    ImGui::TextDisabled(applied ? "撤销后" : "新值");
+                    ImGui::TextWrapped("%s", YAML::Dump(edit[applied ? "before" : "after"]).c_str());
                     ImGui::EndTable();
                 }
                 if (edit["reason"])
@@ -218,20 +239,18 @@ namespace Redflag
                 }
                 ImGui::PopID();
             }
+
             ImGui::Spacing();
             // 按下和松开之间若换了内容，让这次点击失效。
             ImGui::BeginDisabled(m_Task.valid() || changed);
-            const char* action = applied ? "撤销这次修改" : "应用到项目文件";
-            if (ImGui::Button(trial ? "撤销这次试改" : action))
-            {
-                YAML::Node request;
-                request["action"] = "asset-change";
-                request["project"] = m_Project.u8string();
-                request["change"] = m_ID;
-                request["version"] = m_Version;
-                request["undo"] = applied;
-                m_Task = std::async(std::launch::async, RunForgeTool, "forge_review.py", request);
-            }
+            const char* action = trial ? "撤销这次试改" : applied ? "撤销这次修改" : "应用到项目文件";
+            const ImGuiStyle& style = ImGui::GetStyle();
+            const float width = ImGui::CalcTextSize(action).x + style.FramePadding.x * 2 + style.ItemSpacing.x;
+            const bool preview = ImGui::Button("预览文件改动");
+            if (ImGui::GetContentRegionAvail().x >= ImGui::GetItemRectSize().x + width)
+                ImGui::SameLine();
+            if (ImGui::Button(action) || preview)
+                StartTask(preview, applied);
             ImGui::EndDisabled();
             if (!m_Message.empty()) ImGui::TextWrapped("%s", m_Message.c_str());
         }

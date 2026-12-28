@@ -47,7 +47,8 @@ WORKFLOWS = {
                  "comment_playtest read_job_timeline explore_playtest revise_playtest iterate_playtest", ["redflag-async-performance"]),
     "review": ("比较、保存与撤销资产改动",
                "用资产名、字段、原值与新值提出修改，把依据留给作者。按稳定编号选中列表项，保留用于查找的字段。例如按 ID 选行为树节点，改 Name。"
-               "接手已有修改时，先用 list_asset_changes 找编号，再用 get_asset_change 核对字段和理由。"
+               "用 list_asset_changes 找编号，再用 get_asset_change(change=编号, preview=true) 核对字段、理由和磁盘现值。"
+               "查看 preview.ready 和 preview.message。有冲突先核对作者的修改，缺少 preview 表示尚未预览。"
                "带 error 的记录请按编号检查原文件，仍可单独审阅其他提案。"
                "应用和撤销都传入刚核对的 version。记录有变化时先重读差异，不能直接用新版本重试。"
                "单局回看时用 publish_creation_review 发布局号和试玩配置。给 get_creation_review 传 input_id 可查一次模型选择的原图、按键和结果。"

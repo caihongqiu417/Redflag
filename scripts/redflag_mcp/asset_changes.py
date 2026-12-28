@@ -133,8 +133,7 @@ def remove_optional(text, parent, key):
 def check_script_edit(tree, shared, op, value, proposing):
     route = op["field"]
     script = selected_node(tree, route[:3] + ["Class"], shared).value
-    entry = selected_node(tree, route[:-1], shared)
-    kind = next(v.value for k, v in entry.value if k.value == "Type")
+    kind = selected_node(tree, route[:-1] + ["Type"], shared).value
     if op.get("script", script) != script or op.get("script_type", kind) != kind:
         raise ValueError("这个实体的脚本或字段类型已变，请重新读取场景。")
 
@@ -143,6 +142,16 @@ def check_script_edit(tree, shared, op, value, proposing):
         op["script_type"] = kind
     if kind in ("Float", "Vector3"):
         component_fields.check_script_value(kind, str(route[-2]), value)
+
+
+def field_name(route):
+    parts = []
+    for step in route:
+        if isinstance(step, dict):
+            key, match = next(iter(step.items()))
+            step = f"{key} = {match}"
+        parts.append(step)
+    return " / ".join(parts)
 
 
 def rewrite(path, contents, operations, reverse, proposing):
@@ -186,7 +195,7 @@ def rewrite(path, contents, operations, reverse, proposing):
         node = selected_node(tree, field, shared)
         current = yaml.constructor.construct_object(node, deep=True)
         if not same_value(current, expected):
-            raise ValueError(f"{path.name} 的 {field} 已改变，当前值为 {current!r}。")
+            raise ValueError(f"{path.name} 的 {field_name(field)} 已改变。预期值为 {expected!r}，当前值为 {current!r}。")
         if reverse and spec and op.get("before_absent"):
             text = remove_optional(text, parent, key)
         else:
@@ -241,7 +250,10 @@ def prepare(project, operations, *, proposing=False, undo_folder=None):
         source = path.read_bytes()
         identity = next((op["field"] for op in edits if identifies_item(path, op["field"])), None)
         if identity is None:
-            result[path] = (source, rewrite(path, source, edits, reverse, proposing))
+            try:
+                result[path] = (source, rewrite(path, source, edits, reverse, proposing))
+            except YAMLError as error:
+                raise ValueError(f"无法解析 {path.name}，请核对文件格式。") from error
             continue
 
         if not reverse:
@@ -304,9 +316,13 @@ def _read_record(folder):
     return record, hashlib.sha256(data).hexdigest()
 
 
-def get_change(project, change):
-    record, version = _read_record(change_folder(project, change))
-    return dict(record, version=version)
+def get_change(project, change, *, preview=False):
+    folder = change_folder(project, change)
+    record, version = _read_record(folder)
+    view = dict(record, version=version)
+    if preview:
+        view["preview"] = _preview(project, folder, record, version)
+    return view
 
 
 def _change_entries(project):
@@ -571,7 +587,45 @@ def confirm_trial(project, change, baseline, review, *, published, version=None)
         _save_change(folder, current, confirmed)
 
 
-#========== 应用与撤销 ==========
+#========== 预览、应用与撤销 ==========
+
+def _prepare_files(project, folder, record, undo):
+    # 撤销时还要还原引号和原来的排版。预览和保存都用这份最终文本。
+    revisions = prepare(project, record["operations"], undo_folder=folder if undo else None)
+    if undo:
+        _restore_format(project, folder, record, revisions)
+    return revisions
+
+
+def _preview(project, folder, record, version):
+    undo = record["state"] == "applied"
+    action = "undo" if undo else "apply"
+    journal = folder.parent / "pending.json"
+    try:
+        # 预览只读磁盘。未完成的保存由写入流程处理，不能在这里恢复或清除日志。
+        if journal.exists():
+            raise ValueError("项目还有未完成的保存，请先核对 pending.json。")
+        revisions = _prepare_files(project, folder, record, undo)
+
+        files = []
+        for path, (before, after) in revisions.items():
+            if path.read_bytes() != before:
+                raise ValueError(f"{path.name} 在预览期间已改变，请重新预览。")
+            files.append(dict(asset=path.relative_to(project).as_posix(),
+                              before_sha256=hashlib.sha256(before).hexdigest(),
+                              after_sha256=hashlib.sha256(after).hexdigest()))
+
+        _, current = _read_record(folder)
+        check_version(current, version)
+        if journal.exists():
+            raise ValueError("预览期间项目开始保存，请稍后重新预览。")
+    except (OSError, ValueError, YAMLError) as error:
+        return dict(action=action, ready=False, files=[], message=f"预览未通过。{error}")
+
+    verb = "撤销" if undo else "应用"
+    message = f"上次预览通过，{verb}将写入 {len(files)} 个文件。保存时会重新核对。"
+    return dict(action=action, ready=True, files=files, message=message)
+
 
 def apply(project, change, undo=False, *, version=None, tested=None, trial=None):
     root = project / "captures/changes"
@@ -592,7 +646,7 @@ def apply(project, change, undo=False, *, version=None, tested=None, trial=None)
             return dict(record, version=current)
         if undo and record["state"] != "applied":
             raise ValueError("这次修改还没有应用。")
-        revisions = prepare(project, record["operations"], undo_folder=folder if undo else None)
+        revisions = _prepare_files(project, folder, record, undo)
         # 自动复测要能与原局逐个文件对照。手动应用仍可合并作者改过的其他字段。
         if tested is not None:
             for path, (source, _) in revisions.items():
@@ -601,7 +655,6 @@ def apply(project, change, undo=False, *, version=None, tested=None, trial=None)
                     raise ValueError(f"原局未读取当前版本的 {name}。请保留作者的修改并重新试玩。")
         snapshots = folder
         if undo:
-            _restore_format(project, folder, record, revisions)
             # 撤销回滚要保留当前的手工修改，重试仍要读到应用时的原文。
             snapshots = folder / "undo"
             snapshots.mkdir(exist_ok=True)

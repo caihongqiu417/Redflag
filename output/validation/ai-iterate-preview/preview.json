@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-28",
+  "baseline": "2db5b0c5 / 56cafdc9",
+  "method": "独立 ImGui 程序调用 AssetChangeReview、RunForgeTool 和实际 Python 后台。取维修站及维修间资产副本，先手动修改提案中的同一字段，再点预览。修正冲突，保留作者备注，再预览并点击应用或撤销。未运行完整游戏。",
+  "read_only_check": "预览期间用 Windows 目录变动通知监视项目子目录，并比较预览前后所有文件的路径、原文摘要和最后写入时间。",
+  "cases": [
+    {
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "apply",
+      "expected": 26,
+      "target": 28,
+      "actual": 32,
+      "baseline_shows_actual": false,
+      "preview_shows_actual": true,
+      "conflict": "预览未通过。panel.yaml 的 Elements / Text = prompt / Font 已改变。预期值为 26，当前值为 32。",
+      "confirmation": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。",
+      "conflict_preview_unchanged": true,
+      "preview_after_correction_unchanged": true,
+      "after_explicit_click": 28,
+      "author_note_preserved": true
+    },
+    {
+      "asset": "assets/ui/panel.yaml",
+      "field": [
+        "Elements",
+        {
+          "Text": "prompt"
+        },
+        "Font"
+      ],
+      "action": "undo",
+      "expected": 28,
+      "target": 26,
+      "actual": 32,
+      "baseline_shows_actual": false,
+      "preview_shows_actual": true,
+      "conflict": "预览未通过。panel.yaml 的 Elements / Text = prompt / Font 已改变。预期值为 28，当前值为 32。",
+      "confirmation": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+      "conflict_preview_unchanged": true,
+      "preview_after_correction_unchanged": true,
+      "after_explicit_click": 26,
+      "author_note_preserved": true
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "apply",
+      "expected": "收集物资",
+      "target": "收集补给",
+      "actual": "寻找材料",
+      "baseline_shows_actual": false,
+      "preview_shows_actual": true,
+      "conflict": "预览未通过。watt.tree.yaml 的 Nodes / ID = 4 / Name 已改变。预期值为 '收集物资'，当前值为 '寻找材料'。",
+      "confirmation": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。",
+      "conflict_preview_unchanged": true,
+      "preview_after_correction_unchanged": true,
+      "after_explicit_click": "收集补给",
+      "author_note_preserved": true
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "field": [
+        "Nodes",
+        {
+          "ID": 4
+        },
+        "Name"
+      ],
+      "action": "undo",
+      "expected": "收集补给",
+      "target": "收集物资",
+      "actual": "寻找材料",
+      "baseline_shows_actual": false,
+      "preview_shows_actual": true,
+      "conflict": "预览未通过。watt.tree.yaml 的 Nodes / ID = 4 / Name 已改变。预期值为 '收集补给'，当前值为 '寻找材料'。",
+      "confirmation": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+      "conflict_preview_unchanged": true,
+      "preview_after_correction_unchanged": true,
+      "after_explicit_click": "收集物资",
+      "author_note_preserved": true
+    }
+  ]
+}

@@ -172,6 +172,38 @@ class AssetEditRecovery(unittest.TestCase):
     def undo(self):
         asset_changes.apply(self.project, self.change, undo=True)
 
+    def test_preview_while_editing(self):
+        path = self.folder / "change.json"
+        prepare = asset_changes._prepare_files
+
+        def preview_after(edit, reason):
+            def prepare_then_edit(*args):
+                revisions = prepare(*args)
+                edit()
+                return revisions
+
+            with patch.object(asset_changes, "_prepare_files", prepare_then_edit):
+                result = asset_changes.get_change(self.project, self.change, preview=True)["preview"]
+            self.assertFalse(result["ready"])
+            self.assertEqual(result["files"], [])
+            self.assertIn(reason, result["message"])
+            self.assertFalse((self.folder / "undo").exists())
+
+        # 已算好要写出的文字，返回前作者保存了另一份提案或资产。
+        other = dict(read_json(path), intent="已修改理由")
+        preview_after(lambda: write_json(path, other), "记录已更新")
+        self.assertEqual(read_json(path), other)
+        edited = self.applied[0] + b"# author\n"
+        preview_after(lambda: self.a.write_bytes(edited), "预览期间")
+        self.check_files((edited, self.applied[1]), "applied")
+
+    def test_preview_unfinished_yaml(self):
+        self.b.write_bytes(b"Text: [\n")
+        result = asset_changes.get_change(self.project, self.change, preview=True)["preview"]
+        self.assertFalse(result["ready"])
+        self.assertIn("b.yaml", result["message"])
+        self.check_files((self.applied[0], b"Text: [\n"), "applied")
+
     def test_record_replaced_during_save(self):
         self.undo()
         path = self.folder / "change.json"

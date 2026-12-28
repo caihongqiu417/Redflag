@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "title": "资产修改 · 保存前的文件预览",
+  "intent": "在应用和撤销前，看清提案要求的值和文件里实际保存的值。预览后作者若又改了同一处，保留他的修改。",
+  "systems": [
+    {
+      "name": "Forge 资产修改",
+      "change": "点「预览文件改动」检查项目文件。撤销时左列显示应有的新值，右列显示准备恢复的原值。"
+    },
+    {
+      "name": "MCP",
+      "change": "get_asset_change 加上 preview=true，返回应用或撤销的方向、第一处问题或各文件写入前后的摘要。"
+    }
+  ],
+  "steps": [
+    {
+      "action": "在维修间的副本中提出把提示字号从 26 调到 28，再手工改成 32 并保存。",
+      "expect": "点预览能看见预期值 26 和当前值 32。文件仍是 32。"
+    },
+    {
+      "action": "另取一份副本，预览通过后改动同一字段，点击应用。",
+      "expect": "保存停止，保留作者的值。若只改另一项，保存保留该项。"
+    },
+    {
+      "action": "在维修站副本中应用 4 号节点改名提案，另加一行备注。预览撤销，再点撤销。",
+      "expect": "预览时节点仍叫「收集补给」，撤销后恢复「收集物资」，备注仍在。"
+    }
+  ],
+  "evidence": [
+    {
+      "label": "应用和撤销的实测值",
+      "file": "preview.json",
+      "sha256": "3242ab71b055b92a901e975fe044cfb12feefac7d5bf45e443a2302e29dc8001"
+    },
+    {
+      "label": "预览后修改同一字段",
+      "file": "late-edit.json",
+      "sha256": "dd9742fcb190ab1de40b0e117b2ddeb822bd543364f1b60882a708d5086facd7"
+    },
+    {
+      "label": "等候预览时换提案",
+      "file": "stale.json",
+      "sha256": "e44b03f9d139553e54cb269eba2368900e2c9a3cdf5c9b576102a168d72a416d"
+    },
+    {
+      "label": "按住鼠标时换提案",
+      "file": "buttons.json",
+      "sha256": "be2bc3754adbc581a8a9e17b1ac0f26fe4d466971fe8b5440e5604190f48bb90"
+    },
+    {
+      "label": "面板与脚本验收结果",
+      "file": "checks.json",
+      "sha256": "7a2dc666bcfe3a332f5162b78438983a023b26bce4383091fa5ab88bb3b52da0"
+    },
+    {
+      "label": "两份文件的预览与实际写入摘要",
+      "file": "files.json",
+      "sha256": "eb2d8cf482c2dcc940bccfdb6f194424477fc7f38b7460f26f63a56d378664eb"
+    }
+  ]
+}
