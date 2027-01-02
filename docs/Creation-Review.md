@@ -387,6 +387,25 @@ $python = ".\bin-int\redflag-mcp\Scripts\python.exe"
 
 　　在仓库根目录用安装了 MCP 依赖的 Python 运行 `python tests/check_asset_record_errors.py`，可用维修间和维修站副本复查正常提案与损坏记录共存时的操作。`python tests/check_asset_edit_recovery.py` 检查写入失败后的文件，`python tests/check_iteration_interrupt.py` 检查子进程退出后重新开始复测的结果。[排错页](../output/pdf/Redflag-Asset-Records.pdf) · [两份文件的写入对照](../output/validation/ai-iterate-records/rollback.json) · [Forge 操作实测](../output/validation/ai-iterate-records/checked.json)
 
+## 改名后的资产修改
+
+　　维修站的行为树有两个动作，4 号叫「收集物资」，5 号叫「分享物资」。假如 Agent 选中「收集物资」并提议调整节点类型，随后你互换了两个标题，提案应该改哪一个？打开「窗口 → 创作审查 → 资产修改」，看字段路径中的 `Nodes / ID = 4 / Kind`。这里的 4 是提案创建时选中的节点。你刚改的标题和画好的连线都会保留。
+
+　　同一笔提案可以先改标题，再改这个节点的动作。工具先从文件原文中找齐这两项的目标，再逐项计算新值。对于新提案，MCP 返回的 `operations` 和 Forge 显示的是同一份路径。手工改过提案要写的那一项时，点「预览文件改动」仍会看到冲突。
+
+| 修改对象 | 提案保留的字段 | 复查要点 |
+| --- | --- | --- |
+| 行为树节点 | `ID` | 即使换了标题，也应和原来的连线指向同一编号。 |
+| 角色意图 | `Key` | 改变行动目标后，检查物品仍属于原来的意图。 |
+| 场景实体 | `Entity` | 即使场景里有同名物体，也要核对实体编号。 |
+| 脚本变量 | 所属实体和变量的 `Name` | 原变量消失后，同类型、同数值的另一个变量也不能代替它。 |
+
+　　例如在维修间，把操作员的 `WalkSpeed` 换成另一个数值也为 2 的浮点变量。此时原提案找不到 `WalkSpeed`，预览和写入都会停止。同一笔提案即使还包含另一个文件，也会保留两份文件的原文。
+
+　　如果面板提示旧提案缺少编号或变量名，先查看现在的资产，确认原来的目标，再重新提案。旧提案已经应用过时，只有当前文件与当时的写入结果一致，且从备份重做一遍能得到同一份文件，才允许整份恢复。若其中一项不符，保留现场，对照提示中的两份文件手工核对。删除对象后又复用同一编号时，工具无法辨别它们的历史，仍需作者确认。
+
+　　在仓库根目录运行 `python tests/check_asset_targets.py` 可复测跨文件修改，运行 `python tests/check_asset_edit_recovery.py` 可复测普通文件名、重复编号和旧提案。两项都使用安装了 MCP 依赖的 Python。测试在临时资产副本上检查文件内容，未验证改动后的游戏玩法。[面板实测](../output/validation/ai-iterate-targets/panel.json) · [旧提案撤销](../output/validation/ai-iterate-targets/legacy-undo.json) · [排错记录](../output/pdf/Redflag-Asset-Targets.pdf)
+
 ## 列表中的编号与名称
 
 　　在维修站的行为树里，节点 4 叫「收集物资」。从节点 3 出发的连线把目的地记成了 4。想把标题换成「收集补给」，保留编号就能让原来的连线继续找到它。让 Agent 调用 `propose_asset_change` 时，下面这段填写在 `operations` 中。入口见 [server.py](../scripts/redflag_mcp/server.py)。

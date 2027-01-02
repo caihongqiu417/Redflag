@@ -1,0 +1,121 @@
+{
+  "date": "2027-01-02",
+  "method": "工作区和交付分支分别运行同一组测试。面板在两套资产副本上分别测试旧版、新版和旧提案，每套 12 次。再用交付资产做 4 次旧提案撤销。没有启动完整游戏。",
+  "panel_cases": 28,
+  "work": {
+    "base": "aecaaeed",
+    "tests": {
+      "check_asset_edit_recovery": [
+        "Ran 28 tests in 1.598s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_preview": [
+        "PASS MCP read-only preview, pending journal, live conflicts, exact apply and undo"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_asset_targets": [
+        "PASS MCP node ID after renames, script field replacement, cross-file apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 3.201s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 3.864s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 0.967s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 0.802s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 1.327s",
+        "OK"
+      ]
+    }
+  },
+  "delivery": {
+    "base": "b6c0249b",
+    "tests": {
+      "check_asset_edit_recovery": [
+        "Ran 28 tests in 1.631s",
+        "OK"
+      ],
+      "check_asset_handoff": [
+        "PASS MCP handoff, stale apply and undo, refreshed versions and manual edits"
+      ],
+      "check_asset_list_items": [
+        "PASS assets/ai/watt.tree.yaml  protected ID, changed and restored Name",
+        "PASS assets/ui/panel.yaml  protected Text, changed and restored Font"
+      ],
+      "check_asset_preview": [
+        "PASS MCP read-only preview, pending journal, live conflicts, exact apply and undo"
+      ],
+      "check_asset_record_errors": [
+        "PASS MCP unreadable records, pending trial, independent apply and undo"
+      ],
+      "check_asset_targets": [
+        "PASS MCP node ID after renames, script field replacement, cross-file apply and undo"
+      ],
+      "check_component_authoring": [
+        "PASS MCP native/managed fields, tuning, multi-field validation, stale changes, author edits, native defaults and undo"
+      ],
+      "check_exposure_review": [
+        "PASS exposure apply, readback, two writers, exact comments/line endings, absent values and invalid sources",
+        "PASS standalone Forge scene, unrelated files, MCP project scope, shared records and stale writer"
+      ],
+      "check_iteration_interrupt": [
+        "Ran 5 tests in 3.329s",
+        "OK"
+      ],
+      "check_iteration_recovery": [
+        "Ran 33 tests in 4.302s",
+        "OK"
+      ],
+      "check_playtest_choices": [
+        "Ran 14 tests in 1.204s",
+        "OK"
+      ],
+      "check_playtest_contract": [
+        "PASS cross-asset conflict, rollback, undo, concurrent input, human ownership, partial frame and timeline checks"
+      ],
+      "check_playtest_evidence": [
+        "PASS playtest handoff, resumed input, arrival, departure, step and image evidence"
+      ],
+      "check_playtest_feedback": [
+        "Ran 17 tests in 0.905s",
+        "OK"
+      ],
+      "check_playtest_review": [
+        "Ran 11 tests in 1.524s",
+        "OK"
+      ]
+    }
+  }
+}

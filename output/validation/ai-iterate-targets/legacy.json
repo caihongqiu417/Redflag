@@ -1,0 +1,213 @@
+{
+  "baseline_commit": "b6c0249b",
+  "method": "调用 asset_changes 的提案、预览、保存和撤销。维修站及维修间均用临时副本，工作区和交付分支的资产分别运行。仅比较文件和提案内容，未运行游戏。",
+  "inputs": {
+    "tree": "交换 4、5 号节点的名称。测试将节点类型从 Action 改成 Subtree。",
+    "npc": "交换 heal 与 gather 的 Target。测试将 Item 从 medkit 改成 bandage。",
+    "script": "将 WalkSpeed 改名为 TurnSpeed，类型和值保持不变。测试将原变量从 2 调成 3。"
+  },
+  "cases": {
+    "baseline": {
+      "tree": {
+        "field": [
+          "Nodes",
+          {
+            "Name": "收集物资"
+          },
+          "Kind"
+        ],
+        "preview": true,
+        "saved": true,
+        "values": {
+          "4": "Action",
+          "5": "Subtree"
+        }
+      },
+      "npc": {
+        "field": [
+          "Intents",
+          {
+            "Target": "injured_self"
+          },
+          "Item"
+        ],
+        "preview": true,
+        "saved": true,
+        "values": {
+          "heal": "medkit",
+          "gather": "bandage"
+        }
+      },
+      "script": {
+        "field": [
+          "Entities",
+          {
+            "Entity": "102"
+          },
+          "ScriptComponent",
+          "ScriptFields",
+          {
+            "Type": "Float"
+          },
+          "Value"
+        ],
+        "preview": true,
+        "saved": true,
+        "values": {
+          "TurnSpeed": 3.0
+        }
+      }
+    },
+    "new": {
+      "tree": {
+        "field": [
+          "Nodes",
+          {
+            "ID": "4"
+          },
+          "Kind"
+        ],
+        "preview": true,
+        "saved": true,
+        "values": {
+          "4": "Subtree",
+          "5": "Action"
+        },
+        "undo_preserves_swap_and_note": true
+      },
+      "npc": {
+        "field": [
+          "Intents",
+          {
+            "Key": "heal"
+          },
+          "Item"
+        ],
+        "preview": true,
+        "saved": true,
+        "values": {
+          "heal": "bandage",
+          "gather": "medkit"
+        },
+        "undo_preserves_swap_and_note": true
+      },
+      "script": {
+        "field": [
+          "Entities",
+          {
+            "Entity": "102"
+          },
+          "ScriptComponent",
+          "ScriptFields",
+          {
+            "Name": "WalkSpeed"
+          },
+          "Value"
+        ],
+        "preview": false,
+        "saved": false,
+        "reason": "找不到 Name 为「WalkSpeed」的列表项，请重新读取资产。",
+        "values": {
+          "TurnSpeed": 2.0
+        }
+      }
+    },
+    "legacy_apply": {
+      "tree": {
+        "field": [
+          "Nodes",
+          {
+            "Name": "收集物资"
+          },
+          "Kind"
+        ],
+        "preview": false,
+        "saved": false,
+        "reason": "watt.tree.yaml 的修改无法定位。旧提案没有用 ID 指定目标，请重新核对并提案。",
+        "values": {
+          "4": "Action",
+          "5": "Action"
+        }
+      },
+      "npc": {
+        "field": [
+          "Intents",
+          {
+            "Target": "injured_self"
+          },
+          "Item"
+        ],
+        "preview": false,
+        "saved": false,
+        "reason": "watt.npc.yaml 的修改无法定位。旧提案没有用 Key 指定目标，请重新核对并提案。",
+        "values": {
+          "heal": "medkit",
+          "gather": "medkit"
+        }
+      },
+      "script": {
+        "field": [
+          "Entities",
+          {
+            "Entity": "102"
+          },
+          "ScriptComponent",
+          "ScriptFields",
+          {
+            "Type": "Float"
+          },
+          "Value"
+        ],
+        "preview": false,
+        "saved": false,
+        "reason": "Valve.redflag 的修改无法定位。旧提案没有用 Name 指定目标，请重新核对并提案。",
+        "values": {
+          "TurnSpeed": 2.0
+        }
+      }
+    },
+    "legacy_undo": {
+      "tree": {
+        "field": [
+          "Nodes",
+          {
+            "Name": "收集物资"
+          },
+          "Kind"
+        ],
+        "declined_after_edit": true,
+        "declined_mismatched_snapshot": true,
+        "exact_restore": true
+      },
+      "npc": {
+        "field": [
+          "Intents",
+          {
+            "Target": "injured_self"
+          },
+          "Item"
+        ],
+        "declined_after_edit": true,
+        "declined_mismatched_snapshot": true,
+        "exact_restore": true
+      },
+      "script": {
+        "field": [
+          "Entities",
+          {
+            "Entity": "102"
+          },
+          "ScriptComponent",
+          "ScriptFields",
+          {
+            "Type": "Float"
+          },
+          "Value"
+        ],
+        "declined_after_edit": true,
+        "declined_mismatched_snapshot": true,
+        "exact_restore": true
+      }
+    }
+  }
+}

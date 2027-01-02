@@ -41,19 +41,27 @@ def shared_nodes(tree):
     return shared
 
 
+def has_item_value(node):
+    # YAML 的 null 和 ~ 表示没有填写。带引号的 "null" 才是一段文字。
+    return isinstance(node, ScalarNode) and node.tag != "tag:yaml.org,2002:null" and bool(node.value.strip())
+
+
 def selected_node(tree, route, shared):
     node = tree
     if not route:
         raise ValueError("请选择要修改的字段。")
     for part in route:
-        if isinstance(node,MappingNode) and isinstance(part,str):
-            node = next((v for k,v in node.value if k.value == part),None)
-        elif isinstance(node,SequenceNode) and isinstance(part,dict) and len(part) == 1:
-            # 场景实体、候选和行为树节点可以被作者重新排序，依照 Entity、Key、ID 等稳定字段查找。
-            key,value = next(iter(part.items()))
-            rows = [row for row in node.value if isinstance(row,MappingNode) and
-                    any(k.value == key and v.value == str(value) for k,v in row.value)]
-            node = rows[0] if len(rows) == 1 else None
+        if isinstance(node, MappingNode) and isinstance(part, str):
+            node = next((v for k, v in node.value if k.value == part), None)
+        elif isinstance(node, SequenceNode) and isinstance(part, dict) and len(part) == 1:
+            key, value = next(iter(part.items()))
+            rows = [row for row in node.value if isinstance(row, MappingNode) and
+                    any(k.value == key and has_item_value(v) and v.value == str(value) for k, v in row.value)]
+            if not rows:
+                raise ValueError(f"找不到 {key} 为「{value}」的列表项，请重新读取资产。")
+            if len(rows) > 1:
+                raise ValueError(f"有多项的 {key} 为「{value}」，请核对要修改的对象。")
+            node = rows[0]
         else:
             node = None
         if node is None:
@@ -157,7 +165,7 @@ def field_name(route):
 def rewrite(path, contents, operations, reverse, proposing):
     text = contents.decode("utf8")
     yaml = YAML(typ="safe")
-    specs = component_fields.component_types() if path.suffix == ".redflag" else {}
+    specs = component_fields.component_types() if path.suffix.lower() == ".redflag" else {}
     checked = set()
     for op in operations:
         field = op["field"]
@@ -213,24 +221,53 @@ def rewrite(path, contents, operations, reverse, proposing):
 
 #========== 列表定位与撤销 ==========
 
-def identifies_item(path, field):
-    # 用 ID 找到节点后，撤销还要用同一个 ID。节点下的 Target.ID 是另一层的引用。
-    if len(field) < 2 or not isinstance(field[-2], dict) or not isinstance(field[-1], str):
-        return False
-    key = field[-1]
-    if key in field[-2]:
-        return True
+def item_keys(path, field, root):
+    # 下标指向路径中选择列表项的那一步。例如 Nodes / {ID: 4} / Name 的下标是 1。
+    name = path.name.lower()
+    if field[0] == "Nodes" and ("Root" in root or name.endswith((".tree.yaml", ".tree.yml"))):
+        yield 1, "ID"
+    elif field[0] == "Intents" and ("Tree" in root or name.endswith((".npc.yaml", ".npc.yml"))):
+        yield 1, "Key"
+    elif name.endswith(".redflag") and field[0] == "Entities":
+        yield 1, "Entity"
+        if field[2:4] == ["ScriptComponent", "ScriptFields"]:
+            yield 4, "Name"
 
-    # 即使按动作名找到了节点，行为树的连线仍然按编号找它。
-    if path.name.endswith((".tree.yaml", ".tree.yml")):
-        return field[:-2] == ["Nodes"] and key == "ID"
-    if path.name.endswith((".npc.yaml", ".npc.yml")):
-        return field[:-2] == ["Intents"] and key == "Key"
-    if path.suffix == ".redflag" and field[0] == "Entities":
-        if len(field) == 3:
-            return key == "Entity"
-        return len(field) == 6 and field[2:4] == ["ScriptComponent", "ScriptFields"] and key == "Name"
-    return False
+
+def prepare_targets(path, source, edits, proposing):
+    tree = None
+    root = set()
+    for edit in edits:
+        field = edit["field"]
+        if len(field) < 2:
+            continue
+        if isinstance(field[-2], dict) and isinstance(field[-1], str) and field[-1] in field[-2]:
+            return f"{field[-1]} 用来识别列表项，请保留这个字段。"
+
+        # 角色和行为树也能从普通 YAML 加载。用顶层字段区分它们和项目自定义的同名列表。
+        if tree is None and field[0] in ("Nodes", "Intents") and isinstance(field[1], dict):
+            tree = YAML(typ="safe").compose(source)
+            if isinstance(tree, MappingNode):
+                root = {key.value for key, _ in tree.value if isinstance(key, ScalarNode)}
+
+        for index, key in item_keys(path, field, root):
+            if index >= len(field) or not isinstance(field[index], dict):
+                continue
+            if len(field) == index + 2 and field[-1] == key:
+                return f"{key} 用来识别列表项，请保留这个字段。"
+            if key in field[index]:
+                continue
+            if not proposing:
+                return f"旧提案没有用 {key} 指定目标，请重新核对并提案。"
+
+            # 全部按改动前的原文查找。前一项改过的名字不能让后一项选到另一个节点。
+            if tree is None:
+                tree = YAML(typ="safe").compose(source)
+            target = selected_node(tree, field[:index + 1] + [key], shared_nodes(tree))
+            if not has_item_value(target):
+                raise ValueError(f"{path.name} 缺少有效的 {key}。")
+            field = field[:index] + [{key: target.value}] + field[index + 1:]
+            edit["field"] = field
 
 
 def _edits_by_file(project, operations):
@@ -248,23 +285,23 @@ def prepare(project, operations, *, proposing=False, undo_folder=None):
     result = {}
     for path, edits in files.items():
         source = path.read_bytes()
-        identity = next((op["field"] for op in edits if identifies_item(path, op["field"])), None)
-        if identity is None:
-            try:
+        try:
+            problem = prepare_targets(path, source, edits, proposing)
+            if not problem:
                 result[path] = (source, rewrite(path, source, edits, reverse, proposing))
-            except YAMLError as error:
-                raise ValueError(f"无法解析 {path.name}，请核对文件格式。") from error
-            continue
+                continue
+        except YAMLError as error:
+            raise ValueError(f"无法解析 {path.name}，请核对文件格式。") from error
 
         if not reverse:
-            raise ValueError(f"{path.name} 的 {identity[-1]} 用来识别列表项。请保留这个字段，修改同一项的其他内容。")
+            raise ValueError(f"{path.name} 的修改无法定位。{problem}")
 
-        # 旧版可能已改掉编号，甚至造成重号。只有原操作能完整重现当前文件，才可恢复原文。
+        # 旧版可能按名称定位或改过编号。只有原操作能完整重现当前文件，才可恢复原文。
         index = list(_edits_by_file(project, operations)).index(path)
         original = (undo_folder / f"{index}.before").read_bytes()
         applied = (undo_folder / f"{index}.after").read_bytes()
         if source != applied or rewrite(path, original, reversed(edits), False, False) != source:
-            raise ValueError(f"{path.name} 的 {identity[-1]} 曾被改动，文件又有变化。请核对修改记录中的 {index}.before 和 {index}.after。")
+            raise ValueError(f"{path.name} 无法按原记录撤销。请核对修改记录中的 {index}.before 和 {index}.after。")
         result[path] = (source, original)
     return result
 

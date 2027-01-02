@@ -108,6 +108,8 @@ Forge 的「角色创作 → 表格」也可以导出和导入这三种表。除
 
 　　读完后，把返回的 `operations` 和这次修改的意图交给 `propose_asset_change`。每项可以另填 `reason` 说明改值的理由，用 `evidence` 列出测试文件。保留返回的修改编号，在 Forge 的创作审查中核对。换一个会话接手时，用 `list_asset_changes` 找到编号。
 
+　　核对返回的 `operations[].field` 时，先看它选中了谁。比如按名称找到「收集物资」，返回的路径会用节点编号 4。之后即使作者把这个名称给了另一个节点，应用和撤销仍找 4 号。角色意图使用 `Key`，场景实体使用 `Entity`，脚本字段使用变量名 `Name`。在一笔修改中，工具先用各文件的原文找齐目标。自定义列表仍需调用者指定唯一、稳定的字段。[改名和旧提案的处理](../../docs/Creation-Review.md#改名后的资产修改)
+
 　　调用 `get_asset_change(change=编号, preview=true)`，或在 Forge 点「预览文件改动」。先看提案里的字段和理由，再看 `preview.action` 是应用还是撤销。若 `preview.ready` 为假，按 `preview.message` 提示核对第一处问题。通过时，`preview.files` 列出项目相对路径和写入前后的文件摘要。这一步只读已保存的文件。省略 `preview` 时仍只返回提案和版本。若已传入开关却收不到预览结果，请重启更新后的 MCP 再检查。[预览与冲突示例](../../docs/Creation-Review.md#保存前的文件预览)
 
 　　用 `apply_asset_change(change=编号, version=刚核对的版本)` 保存。撤销时先查看保存后的版本，再调用同一工具并加上 `undo=True`。遇到版本冲突，先重读提案，再决定是否接受新的内容。游戏运行或暂停时都有自己的场景副本，重新从已保存的场景开局即可测试新尺寸。[会话交接](../../docs/Creation-Review.md#接手已有提案) · [字段修改与撤销](asset_changes.py) · [使用临时项目的验收脚本](../../tests/check_component_authoring.py)

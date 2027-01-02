@@ -1,0 +1,47 @@
+\clearpage
+\section{改名后的资产修改}
+
+维修站的行为树里，4 号节点叫「收集物资」，5 号叫「分享物资」。在测试副本中，我们选中「收集物资」，提议把它的类型从动作节点改成选择节点。随后，作者交换了两个标题，保留编号和连线。旧版 Forge 显示预览通过，点下应用，变成选择节点的却是 5 号。
+
+旧提案记住了「收集物资」这个标题。保存时，程序按标题找到了 5 号，又核对了它的类型。两个节点原来都是动作节点，第二次检查也通过了。要判断改动落在哪个节点上，得看行为树的连线。连线保存的是节点编号，交换标题并不会改变连线的去向。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[rounded corners=4pt,draw=line] (0,0) rectangle (15.5,4.0);
+\node[anchor=west,text=blue,font=\small\bfseries] at (.35,3.55) {同一笔修改，标题互换后的两种查找结果};
+\node[module,text width=3.6cm] (a) at (2.65,1.82) {创建提案时\\4 号「收集物资」};
+\node[module,fill=warm,text width=4.55cm,minimum height=1.10cm] (b) at (12.31,2.59) {5 号「收集物资」\\旧版改到了另一个节点};
+\node[module,text width=4.55cm,minimum height=1.10cm] (c) at (12.31,.97) {4 号「分享物资」\\新版仍修改原来的节点};
+\draw[flow] (a.east) -- ++(.57,0) |- node[pos=.75,above,text=muted]{按标题查找} (b.west);
+\draw[flow] (a.east) -- ++(.57,0) |- node[pos=.75,above,text=muted]{按编号查找} (c.west);
+\end{tikzpicture}
+\caption*{根据 Forge 面板实测重画。两条箭头分别表示旧版和新版在保存时找到的节点。}
+\end{figure}
+
+\subsection*{提案里的字段路径}
+
+在「窗口 → 创作审查 → 资产修改」里可以看到 \code{Nodes / ID = 4 / Kind}。从左到右读，先打开节点列表，再找 4 号，最后修改类型。Agent 即使最初按标题查找，拿到的提案也会写明编号。一次要改好几处时，工具先按原文找齐目标，再逐项计算新值。
+
+下面节选自 \path{scripts/redflag_mcp/asset_changes.py} 的 \code{prepare\_targets}。例子里的 \code{index} 等于 1，表示路径的第二项。\code{key} 是要从节点上读出的 \code{ID}。
+
+\begin{Code}
+# 从原文中按标题找到节点，读取它的编号。省略编号有效性检查。
+target = selected_node(tree, field[:index + 1] + [key], shared_nodes(tree))
+field = field[:index] + [{key: target.value}] + field[index + 1:]
+edit["field"] = field                 # 预览、应用和撤销都用这条路径
+\end{Code}
+
+\noindent\begin{tabularx}{\linewidth}{L{28mm}Y Y}
+\toprule
+测试对象 & 作者在保存前做的改动 & 新版的处理结果 \\
+\midrule
+维修站节点 & 互换 4 号和 5 号的标题 & 只改 4 号，保留标题和连线 \\
+角色意图 & 互换自疗和拾取的目标 & 仍只改自疗意图的物品 \\
+维修间操作员 & 用同类型同值的变量替换走速 & 找不到原变量，整笔停止写入 \\
+\bottomrule
+\end{tabularx}
+
+遇到只记了标题的旧提案，要核对对象后重新提案。已经应用的旧修改，只有文件仍与上次写入的结果一致，且按备份重做能得到相同内容，才可撤销。若删除节点后又复用了同一编号，仍需作者核对。
+
+\note{旧版 b6c0249b。使用真实面板控件、MCP 和临时资产副本，检查文件的写入与恢复。未在游戏中运行测试节点。证据见 \path{output/validation/ai-iterate-targets/}。}

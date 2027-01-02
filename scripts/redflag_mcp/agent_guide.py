@@ -46,7 +46,8 @@ WORKFLOWS = {
                  "inspect_playtest_profile begin_playtest read_playtest read_playtest_image control_playtest evaluate_playtest "
                  "comment_playtest read_job_timeline explore_playtest revise_playtest iterate_playtest", ["redflag-async-performance"]),
     "review": ("比较、保存与撤销资产改动",
-               "用资产名、字段、原值与新值提出修改，把依据留给作者。按稳定编号选中列表项，保留用于查找的字段。例如按 ID 选行为树节点，改 Name。"
+               "用资产名、字段、原值与新值提出修改，把依据留给作者。核对返回的字段路径。行为树节点用 ID，角色意图用 Key，实体用 Entity，脚本变量用 Name。"
+               "旧提案若缺少这些标识，重新读取资产并确认目标后再提案。"
                "用 list_asset_changes 找编号，再用 get_asset_change(change=编号, preview=true) 核对字段、理由和磁盘现值。"
                "查看 preview.ready 和 preview.message。有冲突先核对作者的修改，缺少 preview 表示尚未预览。"
                "带 error 的记录请按编号检查原文件，仍可单独审阅其他提案。"

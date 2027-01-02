@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "资产修改 · 改名后的目标核对",
+  "intent": "创建提案后作者调换了节点名称。再次打开提案，核对将要改动的节点编号，检查连线、其他节点和作者备注。",
+  "systems": [
+    {
+      "name": "Forge 与 MCP",
+      "change": "提案按节点 ID、意图 Key、实体 Entity 和脚本变量 Name 保存目标。预览、应用和撤销都检查同一份路径。"
+    },
+    {
+      "name": "旧提案",
+      "change": "缺少稳定标识的旧提案需要重新核对。撤销时检查原始备份、实际文件与重做结果。"
+    }
+  ],
+  "steps": [
+    {
+      "action": "在维修站副本中选择「收集物资」提议修改节点类型，交换 4、5 号的标题。",
+      "expect": "预览中显示 ID = 4。应用、撤销都只改 4 号，保留标题和连线。"
+    },
+    {
+      "action": "在独立维修间副本中提议修改 WalkSpeed，把它换成同类型同值的 JogSpeed。",
+      "expect": "预览和保存都会提示找不到 WalkSpeed，保留 JogSpeed。"
+    },
+    {
+      "action": "取一份按标题查找目标的旧版已应用记录，先核对未改动的备份，再在另一份副本中改动备份并撤销。",
+      "expect": "完整记录可恢复原文件。备份与重做结果不一致时保留现场。"
+    }
+  ],
+  "evidence": [
+    {
+      "label": "面板中实际显示的路径和写入结果",
+      "file": "panel.json",
+      "sha256": "c56ff07a77c02779f14f7f3615c80392ff321c1d9c7a8ba879fdb749b202af5e"
+    },
+    {
+      "label": "旧版撤销与备份检查",
+      "file": "legacy-undo.json",
+      "sha256": "bdd2d2e766b90d01aea7e6c3d095cf03902bbd2fc50d421151bc9b2b4b933ece"
+    },
+    {
+      "label": "节点、角色意图和脚本的改前改后对照",
+      "file": "legacy.json",
+      "sha256": "f7155959da5ba60f47a2f2765a71c370cbac7e5627a6bb7cd2fdef231dfca1bf"
+    },
+    {
+      "label": "两份工作区的测试回执",
+      "file": "checks.json",
+      "sha256": "06a1feef933f5881550680aa61c5c10e86d55cf07e2ea88f596df7dd867b74d1"
+    }
+  ]
+}

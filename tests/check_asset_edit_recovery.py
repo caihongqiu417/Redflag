@@ -67,6 +67,71 @@ class ListItemEdits(unittest.TestCase):
                     asset_changes.propose(self.project, "修改编号", [edit])
                 self.assertEqual(path.read_bytes(), text.encode())
 
+    def test_resolve_both_edits_before_renaming(self):
+        # 引擎按配置路径读取行为树，文件名可以不带 .tree。
+        self.tree.write_bytes(b"Root: 4\nNodes: [{ID: 4, Name: old, Action: gather}]\n")
+        first = dict(asset="assets/tree.yaml", field=["Nodes", {"ID": 4}, "Name"], before="old", after="new")
+        second = dict(asset=first["asset"], field=["Nodes", {"Name": "old"}, "Action"], before="gather", after="wait")
+        record = asset_changes.propose(self.project, "改名并设为等待", [first, second])
+        self.assertEqual(record["operations"][1]["field"], ["Nodes", {"ID": "4"}, "Action"])
+        self.assertEqual(second["field"][1], {"Name": "old"})
+        asset_changes.apply(self.project, record["id"])
+        self.assertIn(b'Name: "new", Action: "wait"', self.tree.read_bytes())
+
+    def test_intent_keeps_key_after_target_change(self):
+        path = self.tree.with_name("actor.yml")
+        source = b"Tree: tree.yaml\nIntents: [{Key: heal, Target: self, Item: kit}, {Key: give, Target: ally, Item: kit}]\n"
+        path.write_bytes(source)
+        edit = dict(asset="assets/actor.yml", field=["Intents", {"Target": "self"}, "Item"], before="kit", after="pack")
+        record = asset_changes.propose(self.project, "修改自用物品", [edit])
+        self.assertEqual(record["operations"][0]["field"][1], {"Key": "heal"})
+
+        swapped = source.replace(b"heal, Target: self", b"heal, Target: ally").replace(b"give, Target: ally", b"give, Target: self")
+        path.write_bytes(swapped)
+        asset_changes.apply(self.project, record["id"])
+        self.assertEqual(path.read_bytes(), swapped.replace(b"Item: kit", b'Item: "pack"', 1))
+        asset_changes.apply(self.project, record["id"], undo=True)
+        self.assertEqual(path.read_bytes(), swapped)
+
+    def test_invalid_node_identity(self):
+        edit = dict(asset="assets/tree.yaml", field=["Nodes", {"Name": "left"}, "Action"], before="a", after="b")
+        for identifier in ("null", "~", "''", "2"):
+            with self.subTest(identifier=identifier):
+                self.tree.write_bytes(f"Root: 2\nNodes: [{{ID: {identifier}, Name: left, Action: a}}, {{ID: 2}}]".encode())
+                with self.assertRaisesRegex(ValueError, "ID"):
+                    asset_changes.propose(self.project, "缺失或重复的节点编号", [edit])
+                self.assertFalse(self.root.exists())
+
+    def test_custom_list_named_nodes(self):
+        self.tree.write_bytes(b"Nodes: [{Label: east, Width: 2}]")
+        edit = dict(asset="assets/tree.yaml", field=["Nodes", {"Label": "east"}, "Width"], before=2, after=3)
+        record = asset_changes.propose(self.project, "加宽东侧", [edit])
+        self.assertEqual(record["operations"][0], edit)
+
+    def test_legacy_target_requires_original_file(self):
+        folder = self.root / "legacy"
+        folder.mkdir(parents=True)
+        before = b"Root: 4\nNodes: [{ID: 4, Name: left, Action: a}]\n"
+        after = before.replace(b"Action: a", b'Action: "b"')
+        edit = dict(asset="assets/tree.yaml", field=["Nodes", {"Name": "left"}, "Action"], before="a", after="b")
+        record = dict(id="legacy", state="proposed", operations=[edit])
+        write_json(folder / "change.json", record)
+        self.tree.write_bytes(before)
+        with self.assertRaisesRegex(ValueError, "ID"):
+            asset_changes.apply(self.project, "legacy")
+
+        # 旧版已经应用过，不能凭现在的名称猜原来的节点。
+        write_json(folder / "change.json", dict(record, state="applied"))
+        (folder / "0.before").write_bytes(before)
+        (folder / "0.after").write_bytes(after)
+        self.tree.write_bytes(after + b"# author\n")
+        with self.assertRaisesRegex(ValueError, "0.before"):
+            asset_changes.apply(self.project, "legacy", undo=True)
+        self.assertEqual(self.tree.read_bytes(), after + b"# author\n")
+        self.tree.write_bytes(after)
+        asset_changes.apply(self.project, "legacy", undo=True)
+        self.assertEqual(self.tree.read_bytes(), before)
+
     def test_undo_after_author_reorders_nodes(self):
         first = b"  - {ID: a, Name: 'left'}\n"
         second = b"  - {ID: b, Name: right}\n"

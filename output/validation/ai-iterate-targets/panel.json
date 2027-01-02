@@ -1,0 +1,281 @@
+{
+  "date": "2027-01-02",
+  "baseline": "b6c0249b",
+  "method": "用维修站和独立维修间的资产副本在独立 ImGui 验收程序中驱动 AssetChangeReview。每个场景分别准备待应用和已应用的提案，再模拟作者编辑。点击「预览文件改动」，比较文件内容和最后写入时间。随后点应用或撤销，核对面板提示、保存状态和文件内容。调用真实 RunForgeTool 和 Python 工具。没有启动完整编辑器或游戏。",
+  "scope": "维修站仅用节点类型验证写入对象，保留连线和名称。维修间临时把 WalkSpeed 换成同类型同值的 JogSpeed，仅检查字段定位。两处测试不检验脚本或行为树的运行效果。",
+  "legend": {
+    "old": "旧工具处理旧提案",
+    "new": "新工具处理新提案",
+    "legacy": "新工具处理旧提案"
+  },
+  "cases": [
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "apply",
+      "manual": "互换 4、5 号节点的显示名称，编号和连线不变。",
+      "selected": [
+        "Nodes",
+        {
+          "Name": "收集物资"
+        },
+        "Kind"
+      ],
+      "before": {
+        "4": "Action",
+        "5": "Action"
+      },
+      "stored": [
+        "Nodes",
+        {
+          "ID": "4"
+        },
+        "Kind"
+      ],
+      "old": {
+        "path_shown": "Nodes / Name = 收集物资 / Kind",
+        "preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "4": "Action",
+          "5": "Selector"
+        },
+        "state": "applied",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      },
+      "new": {
+        "path_shown": "Nodes / ID = 4 / Kind",
+        "preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "4": "Selector",
+          "5": "Action"
+        },
+        "state": "applied",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      },
+      "legacy": {
+        "path_shown": "Nodes / Name = 收集物资 / Kind",
+        "preview": "预览未通过。watt.tree.yaml 的修改无法定位。旧提案没有用 ID 指定目标，请重新核对并提案。",
+        "preview_read_only": true,
+        "save": "watt.tree.yaml 的修改无法定位。旧提案没有用 ID 指定目标，请重新核对并提案。",
+        "after": {
+          "4": "Action",
+          "5": "Action"
+        },
+        "state": "proposed",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      }
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "action": "undo",
+      "manual": "互换 4、5 号节点的显示名称，编号和连线不变。作者也把 5 号节点改成了 Selector。",
+      "selected": [
+        "Nodes",
+        {
+          "Name": "收集物资"
+        },
+        "Kind"
+      ],
+      "before": {
+        "4": "Selector",
+        "5": "Selector"
+      },
+      "stored": [
+        "Nodes",
+        {
+          "ID": "4"
+        },
+        "Kind"
+      ],
+      "old": {
+        "path_shown": "Nodes / Name = 收集物资 / Kind",
+        "preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "4": "Selector",
+          "5": "Action"
+        },
+        "state": "undone",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      },
+      "new": {
+        "path_shown": "Nodes / ID = 4 / Kind",
+        "preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "4": "Action",
+          "5": "Selector"
+        },
+        "state": "undone",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      },
+      "legacy": {
+        "path_shown": "Nodes / Name = 收集物资 / Kind",
+        "preview": "预览未通过。watt.tree.yaml 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+        "preview_read_only": true,
+        "save": "watt.tree.yaml 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+        "after": {
+          "4": "Selector",
+          "5": "Selector"
+        },
+        "state": "applied",
+        "note_preserved": true,
+        "links_preserved": true,
+        "titles_preserved": true
+      }
+    },
+    {
+      "asset": "assets/scenes/Valve.redflag",
+      "action": "apply",
+      "manual": "把 WalkSpeed 换成测试字段 JogSpeed，类型和值不变。",
+      "selected": [
+        "Entities",
+        {
+          "Entity": "102"
+        },
+        "ScriptComponent",
+        "ScriptFields",
+        {
+          "Type": "Float"
+        },
+        "Value"
+      ],
+      "before": {
+        "JogSpeed": 2.0,
+        "Console": 103
+      },
+      "stored": [
+        "Entities",
+        {
+          "Entity": "102"
+        },
+        "ScriptComponent",
+        "ScriptFields",
+        {
+          "Name": "WalkSpeed"
+        },
+        "Value"
+      ],
+      "old": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Type = Float / Value",
+        "preview": "上次预览通过，应用将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "JogSpeed": 3.0,
+          "Console": 103
+        },
+        "state": "applied",
+        "note_preserved": true
+      },
+      "new": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Name = WalkSpeed / Value",
+        "preview": "预览未通过。找不到 Name 为「WalkSpeed」的列表项，请重新读取资产。",
+        "preview_read_only": true,
+        "save": "找不到 Name 为「WalkSpeed」的列表项，请重新读取资产。",
+        "after": {
+          "JogSpeed": 2.0,
+          "Console": 103
+        },
+        "state": "proposed",
+        "note_preserved": true
+      },
+      "legacy": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Type = Float / Value",
+        "preview": "预览未通过。Valve.redflag 的修改无法定位。旧提案没有用 Name 指定目标，请重新核对并提案。",
+        "preview_read_only": true,
+        "save": "Valve.redflag 的修改无法定位。旧提案没有用 Name 指定目标，请重新核对并提案。",
+        "after": {
+          "JogSpeed": 2.0,
+          "Console": 103
+        },
+        "state": "proposed",
+        "note_preserved": true
+      }
+    },
+    {
+      "asset": "assets/scenes/Valve.redflag",
+      "action": "undo",
+      "manual": "把 WalkSpeed 换成测试字段 JogSpeed，类型和值不变。",
+      "selected": [
+        "Entities",
+        {
+          "Entity": "102"
+        },
+        "ScriptComponent",
+        "ScriptFields",
+        {
+          "Type": "Float"
+        },
+        "Value"
+      ],
+      "before": {
+        "JogSpeed": 3.0,
+        "Console": 103
+      },
+      "stored": [
+        "Entities",
+        {
+          "Entity": "102"
+        },
+        "ScriptComponent",
+        "ScriptFields",
+        {
+          "Name": "WalkSpeed"
+        },
+        "Value"
+      ],
+      "old": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Type = Float / Value",
+        "preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+        "preview_read_only": true,
+        "save": "文件已保存。重新打开该资产后可以看到修改。",
+        "after": {
+          "JogSpeed": 2.0,
+          "Console": 103
+        },
+        "state": "undone",
+        "note_preserved": true
+      },
+      "new": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Name = WalkSpeed / Value",
+        "preview": "预览未通过。找不到 Name 为「WalkSpeed」的列表项，请重新读取资产。",
+        "preview_read_only": true,
+        "save": "找不到 Name 为「WalkSpeed」的列表项，请重新读取资产。",
+        "after": {
+          "JogSpeed": 3.0,
+          "Console": 103
+        },
+        "state": "applied",
+        "note_preserved": true
+      },
+      "legacy": {
+        "path_shown": "Entities / Entity = 102 / ScriptComponent / ScriptFields / Type = Float / Value",
+        "preview": "预览未通过。Valve.redflag 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+        "preview_read_only": true,
+        "save": "Valve.redflag 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+        "after": {
+          "JogSpeed": 3.0,
+          "Console": 103
+        },
+        "state": "applied",
+        "note_preserved": true
+      }
+    }
+  ]
+}

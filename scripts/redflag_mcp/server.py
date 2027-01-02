@@ -273,7 +273,7 @@ def get_asset_change(change: str, preview: bool = False) -> dict[str, object]:
 
 @app.tool()
 def propose_asset_change(intent: str, operations: list[dict]) -> dict[str, object]:
-    """预览同一意图涉及的多个资产。每项给出 asset、field、before、after，可附 reason 和 evidence。组件字段可从 inspect_scene_fields 取得。应用时传回 id 和 version。"""
+    """每项给出 asset、field、before、after，可附 reason 和 evidence。组件字段可从 inspect_scene_fields 取得。请核对返回的 field，节点按 ID、意图按 Key、实体按 Entity、脚本变量按 Name 记录。应用时传回 id 和 version。"""
     try:
         return asset_changes.propose(FORGE, intent, operations)
     except (OSError, ValueError) as error:

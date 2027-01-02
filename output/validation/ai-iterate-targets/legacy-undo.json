@@ -1,0 +1,42 @@
+{
+  "date": "2027-01-02",
+  "method": "用旧版在交付项目的资产副本中提案、应用，交给新版 ImGui 面板预览撤销再点击撤销。分别在原文件未变与只改动 0.before 备份内容后测试。用原始文件的全部字节比较结果。",
+  "cases": [
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "tamper_before": false,
+      "preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+      "save": "文件已保存。重新打开该资产后可以看到修改。",
+      "state": "undone",
+      "original_restored": true,
+      "applied_preserved": false
+    },
+    {
+      "asset": "assets/ai/watt.tree.yaml",
+      "tamper_before": true,
+      "preview": "预览未通过。watt.tree.yaml 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+      "save": "watt.tree.yaml 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+      "state": "applied",
+      "original_restored": false,
+      "applied_preserved": true
+    },
+    {
+      "asset": "assets/scenes/Valve.redflag",
+      "tamper_before": false,
+      "preview": "上次预览通过，撤销将写入 1 个文件。保存时会重新核对。",
+      "save": "文件已保存。重新打开该资产后可以看到修改。",
+      "state": "undone",
+      "original_restored": true,
+      "applied_preserved": false
+    },
+    {
+      "asset": "assets/scenes/Valve.redflag",
+      "tamper_before": true,
+      "preview": "预览未通过。Valve.redflag 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+      "save": "Valve.redflag 无法按原记录撤销。请核对修改记录中的 0.before 和 0.after。",
+      "state": "applied",
+      "original_restored": false,
+      "applied_preserved": true
+    }
+  ]
+}
